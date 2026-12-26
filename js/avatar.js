@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { efeito } from './pocoes.js';
+import { limpaSujo } from './comida.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildBlocks } from './skin.js';
 import { cv, tex, mat4, rng, clamp, lerp, altura } from './util.js';
@@ -87,11 +89,11 @@ function cloth(p,c1,c2){if(!p)return null;return cg('p'+p+c1+c2,()=>tex(cv(256,2
 }),{rx:2,ry:1}))}
 const HR=.235,LEG=.33;
 export class Avatar{
-  constructor(a){this.g=new THREE.Group;this.t=Math.random()*9;this.walk=0;this.emo=null;this.emoT=0;this.sit=0;this.talk=0;this.held=null;this.build(a)}
+  constructor(a){this.g=new THREE.Group;this.t=Math.random()*9;this.walk=0;this.emo=null;this.emoT=0;this.sit=0;this.talk=0;this.held=null;this.pk=1;this.build(a)}
   dispose(){this.g.traverse(o=>{if(o.userData.own){o.geometry?.dispose()}});this.faces?.forEach(f=>f.dispose());this.skinRes?.forEach(r=>r.dispose());this.skinRes=null}
   setSkin(px){this.skin=px||null;this.build(this.a)}
   build(raw){const a=this.a=clean(raw);this.dispose();this.g.clear();this.fi=-1;if(this.skin){this.ver=(this.ver||0)+1;buildBlocks(this);this.aL.el.name=this.aR.el.name='el';this.aL.hd.name=this.aR.hd.name='hd';this.hold(this.held,true);return}this.sitY=.075;this.hd2=null;this.wings=null;this.ver=(this.ver||0)+1;const G=(p,x=0,y=0,z=0)=>{const g=new THREE.Group;g.position.set(x,y,z);p.add(g);return g},ms=(p,geo,m,x=0,y=0,z=0)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);p.add(q);return q};
-    const V=(k,x,y)=>mv(a[k],x,y),own=(k,f,def)=>{if(def)return cg(k,f);const g=f();g._own=1;return g};const kL=V('ll',.32,2.1),kF=V('fz',.6,3.4),kA=V('al',.45,2.1),kH=V('mz',.5,3.1);const grossa=(g,k)=>{for(const c of g.children)if(c.isMesh){c.scale.x*=k;c.scale.z*=k}};const estica=(g,k,fora)=>{for(const c of g.children)if(c!==fora){c.position.y*=k;if(c.isMesh)c.scale.y*=k}else c.position.y*=k};this.legH=LEG*2*kL+.045+.028*(kF-1);this.kL=kL;const sk=mat(a.sk,.62),gG=(a.gd-10)/10,gM=(a.mu-10)/10,bw=(.84+a.bw*.034)*mv(a.gd,.4,2.15)*(1+Math.max(0,gM)*.16),H=altura(a.ht);this.scale=H;this.g.scale.setScalar(H);
+    const V=(k,x,y)=>mv(a[k],x,y),own=(k,f,def)=>{if(def)return cg(k,f);const g=f();g._own=1;return g};const kL=V('ll',.32,2.1),kF=V('fz',.6,3.4),kA=V('al',.45,2.1),kH=V('mz',.5,3.1);const grossa=(g,k)=>{for(const c of g.children)if(c.isMesh){c.scale.x*=k;c.scale.z*=k}};const estica=(g,k,fora)=>{for(const c of g.children)if(c!==fora){c.position.y*=k;if(c.isMesh)c.scale.y*=k}else c.position.y*=k};this.legH=LEG*2*kL+.045+.028*(kF-1);this.kL=kL;const sk=mat(a.sk,.62),gG=(a.gd-10)/10,gM=(a.mu-10)/10,bw=(.84+a.bw*.034)*mv(a.gd,.4,2.15)*(1+Math.max(0,gM)*.16),H=altura(a.ht);this.base=H;this.scale=H*(this.pk||1);this.g.scale.setScalar(this.scale);
     const pat=cloth(a.tp,a.tc,a.td),m1=pat?cg('m'+pat.uuid,()=>new THREE.MeshStandardMaterial({map:pat,roughness:.85})):mat(a.tc,.85),m2=mat(a.td,.85),pants=mat(a.bd,.88),shoe=mat(a.sc,.6);
     const body=this.body=G(this.g,0,this.legH,0),torso=this.torso=G(body);
     const lat=(pts,s=22)=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),s);
@@ -218,6 +220,7 @@ export class Avatar{
     if(this.skin){if(this.talk>0)hx+=Math.sin(t*15)*.045;zL*=-.35;zR*=-.35;if(Math.abs(zL)<.03)zL=.03;if(Math.abs(zR)<.03)zR=-.03}const A=(o,x,z,e)=>{o.sh.rotation.x=lerp(o.sh.rotation.x,x,k);o.sh.rotation.z=lerp(o.sh.rotation.z,z,k);o.el.rotation.x=lerp(o.el.rotation.x,e,k)};A(this.aL,aL,zL,eL);A(this.aR,aR,zR,eR);if(this.hd2)this.hd2.rotation.x=-(this.aR.sh.rotation.x+this.aR.el.rotation.x+this.torso.rotation.x);
     this.torso.rotation.set(tx,ty,tz);this.body.position.y+=by+by2;this.body.rotation.x=bx;this.body.rotation.z=bz;this.big=lerp(this.big||1,this.bigT>0?2.1+Math.sin(t*9)*.05:1,1-Math.exp(-dt*7));this.bigT=Math.max(0,(this.bigT||0)-dt);this.head.scale.setScalar(this.big);if(this.creme){this.cT-=dt;const q=this.cT<1.2?Math.max(0,this.cT/1.2):1;this.creme.scale.setScalar((this.skin?.24:1)*q+.001);if(this.cT<=0){this.creme.removeFromParent();this.creme=null}}this.head.rotation.set(lerp(this.head.rotation.x,hx,k),lerp(this.head.rotation.y,hy,k),lerp(this.head.rotation.z,hz,k));this.torso.scale.y=1+br*.008;
     if(this.cape)this.cape.rotation.x=.08+w*.16+Math.sin(t*2)*.02;if(this.wings&&this.a.ba===3)this.wings.forEach((q,i)=>q.rotation.y=(i?1:-1)*(.35+Math.sin(t*4)*.18));
+    if(this.poc||this.pk!==1||this.ci>.001||this.fl>.001||this.pmq)efeito(this,dt);limpaSujo(this,dt);
     this.talk=Math.max(0,this.talk-dt);const bl=(t%4.3)<.13||this.emo==='dormir'||this.emo==='rir'||this.emo==='cocegado'||this.emo==='tortado';const fi=this.talk>0&&Math.sin(t*19)>-.1?2:bl?1:0;if(this.fm&&fi!==this.fi){this.fi=fi;this.fm.map=this.faces[fi]}}
 }
 function patchCloth(r,h){const g=new THREE.CylinderGeometry(r,r*1.12,h,18,1,true,-.85,1.7);g.scale(1,1,.84);return g}
