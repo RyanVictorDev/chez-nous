@@ -167,14 +167,8 @@ export async function buildWorld(pai,{low,place='paris'}){
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     }`})));river.rotation.x=-P/2;river.position.set(0,-2,38);
-  const far=new THREE.Group;const strip=lit=>cv(2048,384,g=>{const r=rng(77);g.clearRect(0,0,2048,384);let x=0;while(x<2048){const w=70+r()*90,h=170+r()*80,t=195+r()*30;g.fillStyle=lit?'#000':`rgb(${t},${t*.92|0},${t*.8|0})`;g.fillRect(x,384-h,w-2,h);g.fillStyle=lit?'#000':'#6d7890';g.beginPath();g.moveTo(x,384-h);g.lineTo(x+8,384-h-34);g.lineTo(x+w-10,384-h-34);g.lineTo(x+w-2,384-h);g.fill();if(!lit){g.fillStyle='#96694f';g.fillRect(x+w*.2,384-h-52,9,22);g.fillRect(x+w*.7,384-h-48,9,18)}for(let y=384-h+12;y<330;y+=27)for(let q=x+8;q<x+w-12;q+=17){const on=r()>.62;if(lit){if(on){g.fillStyle=r()>.5?'#ffb35c':'#e8893c';g.fillRect(q,y,8,15)}}else{g.fillStyle='#56627a';g.fillRect(q,y,8,15)}}x+=w}});
-  const fm=new THREE.MeshStandardMaterial({map:tex(strip()),emissiveMap:tex(strip(1)),emissive:'#fff',emissiveIntensity:0,alphaTest:.5,roughness:1});emis.push(fm);const fs=new THREE.Mesh(new THREE.PlaneGeometry(130,17),fm);fs.position.set(0,6.4,60);fs.rotation.y=P;far.add(fs);
-  o.box(130,2.2,.6,0,-1.2,59.5,'#988f80');for(let i=0;i<46;i++)o.ball(1.5+R(),-62+i*2.8,1.3+R()*.8,59,leaf[i%4],1,.8,.6,8);
-  // torre ao longe
-  const tw=lit=>cv(384,768,g=>{g.clearRect(0,0,384,768);const X=y=>{const t=(768-y)/768;return 8+150*Math.pow(1-t,2.6)};g.strokeStyle=lit?'#ffb347':'#6e6256';g.lineWidth=lit?4:5;const L=[];for(let y=30;y<=766;y+=23)L.push(y);for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1],xa=X(a),xb=X(b),leg=y=>y>500?X(y)*.52:0;for(const s of[-1,1]){g.beginPath();g.moveTo(192+s*xa,a);g.lineTo(192+s*xb,b);g.moveTo(192+s*xa,a);g.lineTo(192+s*leg(b),b);g.moveTo(192+s*leg(a),a);g.lineTo(192+s*xb,b);if(a>500){g.moveTo(192+s*leg(a),a);g.lineTo(192+s*leg(b),b)}g.stroke()}}g.fillStyle=g.strokeStyle;g.fillRect(192-X(505)-8,498,X(505)*2+16,16);g.fillRect(192-X(330)-6,326,X(330)*2+12,11);g.fillRect(180,24,24,12);g.fillRect(190,0,4,28);g.lineWidth=9;g.beginPath();g.arc(192,700,96,P*1.08,P*1.92);g.stroke()});
-  tm=new THREE.MeshStandardMaterial({map:tex(tw()),emissiveMap:tex(tw(1)),emissive:'#ffc070',emissiveIntensity:0,alphaTest:.35,roughness:1,side:THREE.DoubleSide,fog:true});const tower=new THREE.Mesh(new THREE.PlaneGeometry(25,50),tm);tower.position.set(-24,22,92);tower.rotation.y=P-.25;far.add(tower);scene.add(far);K.fire=[0,30,62];
-  // colinas/ruas nas pontas
-  for(const s of[-1,1]){const e=add(new THREE.Mesh(new THREE.PlaneGeometry(60,16),fm));e.position.set(s*44,7,12);e.rotation.y=-s*P/2}}
+  K.fire=[0,30,62];
+  }
   // ---------- gato ----------
   const cat=CE.bicho(T,mIn);cat.position.set(4.7,T.pet.t==='dog'?FLOOR+.0:FLOOR+.69,T.pet.t==='dog'?-.62:-.22);if(T.pet.t==='dog')cat.scale.setScalar(1.5);scene.add(cat);spots.push({k:'cat',x:4.7,z:-.5,label:'Fazer carinho',r:T.pet.t==='dog'?.95:.7,in:1});
   spots.push({k:'fogos',x:T.zmax?-.6:0,z:T.zmax?T.zmax-1.2:14.3,label:'Soltar fogos',r:1.5});
