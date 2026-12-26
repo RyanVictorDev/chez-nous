@@ -26,6 +26,9 @@ Com `?local` no endereço, as salas funcionam só entre abas do mesmo navegador,
 | `js/places.js` | Dados de cada lugar: cores, letreiro, cardápio, gente e música |
 | `js/world.js` | Monta o café e a rua do lugar escolhido |
 | `js/cenario.js` | Prédios, vistas, objetos, veículos e bichos |
+| `js/primeira.js` | Primeira pessoa, só com os braços |
+| `js/zoeira.js` | Tapa, torta na cara e outras zoeiras |
+| `js/pegadas.js` | Marcas de passos na neve e na areia |
 | `js/extras.js` | Fogos, arremesso, emojis e foto |
 | `js/weather.js` | Céu, chuva, neve, poças e vidro embaçado |
 | `js/avatar.js` | Personagens e animações |
