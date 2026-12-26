@@ -57,7 +57,8 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px
 #dim{position:fixed;inset:0;z-index:2;background:rgb(12 7 12/.74)}#tvx{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(92px + var(--sb))}#micb{transition:background .2s}#micb.live{background:#ff5a47;color:#2a0705}.tag b.mic::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff8a7c;margin-right:6px;transition:box-shadow .12s}.tag b.on::before{background:#ff5a47;box-shadow:0 0 0 4px #ff5a4766}
 @media(max-width:420px){#bar .ico{width:44px;height:44px}#bar,#bar div{gap:5px}#chat .ico{width:44px;height:44px}#chat{gap:3px}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head><body>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/three/BufferGeometryUtils.js"}}</script>
+<script>window.cnFail=m=>{const t=document.getElementById("loadt");if(!t||window.cnOk)return;t.textContent=m;t.style.maxWidth="320px";t.nextElementSibling.style.display="none"};addEventListener("error",()=>cnFail("Não consegui abrir o café. Confere a internet e recarrega a página."));addEventListener("unhandledrejection",()=>cnFail("Não consegui abrir o café. Confere a internet e recarrega a página."))</script></head><body>
 <div id="load"><b>Chez Nous</b><span id="loadt">Passando um café...</span><i></i></div>
 <div id="tv"><div id="ytp"></div></div><canvas id="c" aria-label="Café parisiense em 3D"></canvas><div id="tags"></div>
 <main id="home" hidden><div><h1 class="logo">Chez Nous</h1><p>Um café à beira do rio pra jogar conversa fora.</p></div><nav id="homenav"></nav></main>
@@ -66,4 +67,4 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px
 <div id="hud" hidden><div id="bar"></div><div id="log" aria-live="polite"></div><div id="joy" class="glass" aria-label="Andar"><i></i></div><button id="act" class="btn pri" hidden></button><button id="act2" class="btn sec glass" hidden>Levantar</button><div id="draw" class="glass" hidden>Desenhe com o dedo<button class="btn pri" id="drawx">Pronto</button></div><div id="emo" class="glass" hidden></div>
 <form id="chat" class="glass"><button type="button" class="ico" id="micb" hidden></button><button type="button" class="ico" id="emob" aria-label="Reações"></button><input type="text" id="msg" maxlength="180" placeholder="Fala alguma coisa..." autocomplete="off" aria-label="Mensagem" enterkeyhint="send"><button class="ico pri" id="send" aria-label="Enviar"></button></form></div>
 <div id="dim" hidden></div><button id="tvx" class="btn pri" hidden>Voltar pro café</button><section id="sheet" class="panel glass" hidden></section><div id="toast" class="glass" role="status" hidden></div>
-<script type="module" src="js/main.js"></script></body></html>
+<script type="module" src="js/main.js" onerror="cnFail('Não consegui carregar o jogo. Confere a internet e recarrega a página.')"></script></body></html>
