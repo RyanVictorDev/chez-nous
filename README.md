@@ -1,6 +1,6 @@
 # Chez Nous
 
-Um café parisiense em 3D, no navegador, pra jogar conversa fora com os amigos.
+Cafés do mundo em 3D, no navegador, pra jogar conversa fora com os amigos: Paris, Tóquio, Rio de Janeiro, Londres, Nova York e Marrakech.
 
 Dá pra criar um personagem (ou usar uma skin de Minecraft), abrir uma sala pública ou privada, escolher clima e horário, sentar, conversar por texto ou voz e ver YouTube na TV do café.
 
@@ -23,7 +23,10 @@ Com `?local` no endereço, as salas funcionam só entre abas do mesmo navegador,
 | Arquivo | O que faz |
 | --- | --- |
 | `js/main.js` | Telas, salas, chat, controles e câmera |
-| `js/world.js` | O café, a rua e o rio |
+| `js/places.js` | Dados de cada lugar: cores, letreiro, cardápio, gente e música |
+| `js/world.js` | Monta o café e a rua do lugar escolhido |
+| `js/cenario.js` | Prédios, vistas, objetos, veículos e bichos |
+| `js/extras.js` | Fogos, arremesso, emojis e foto |
 | `js/weather.js` | Céu, chuva, neve, poças e vidro embaçado |
 | `js/avatar.js` | Personagens e animações |
 | `js/skin.js` | Leitura das skins de Minecraft |

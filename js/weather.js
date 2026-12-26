@@ -55,7 +55,7 @@ export function weatherize(mat,{ground=false,cloth=0,shelter=true}={}){
 
 export class Weather{
   constructor(scene,{lamps,drips,tables,umbrellas,low}){
-    this.scene=scene;this.cur={cloud:.1,rain:0,snow:0,fog:.006,wet:0,wind:.2,cold:0,hour:19};this.tgt={...this.cur};this.flash=0;this.nextFlash=6;this.onThunder=()=>{};
+    this.scene=scene;this.R=rng(7);this.cur={cloud:.1,rain:0,snow:0,fog:.006,wet:0,wind:.2,cold:0,hour:19};this.tgt={...this.cur};this.flash=0;this.nextFlash=6;this.onThunder=()=>{};
     this.sun=new THREE.DirectionalLight('#fff',2);this.sun.castShadow=true;const sc=this.sun.shadow;sc.mapSize.set(low?1024:2048,low?1024:2048);Object.assign(sc.camera,{left:-17,right:17,top:17,bottom:-12,near:1,far:80});sc.bias=-.0006;sc.normalBias=.04;
     this.hemi=new THREE.HemisphereLight('#fff','#555',1);scene.add(this.sun,this.sun.target,this.hemi);this.sun.target.position.set(0,0,4);
     scene.fog=new THREE.FogExp2('#888',.01);
@@ -73,7 +73,7 @@ export class Weather{
        #include <colorspace_fragment>
       }`}));this.sky.frustumCulled=false;this.sky.renderOrder=-10;scene.add(this.sky);
     // chuva: riscos que só acendem perto dos postes
-    const LP=lamps.slice(0,5);while(LP.length<5)LP.push(new THREE.Vector4(0,-99,0,0));
+    const LP=lamps.slice(0,5).map(v=>v.clone());umbrellas=umbrellas.map(v=>v.clone());tables=tables.map(v=>v.clone());while(LP.length<5)LP.push(new THREE.Vector4(0,-99,0,0));
     this.lampU={uL:{value:LP},uLamp:U.uLamp,uTime:U.uTime,uRain:U.uRain,uWind:U.uWind,uC:U.uCam,uSkyCol:U.uSkyCol,uUmb:{value:umbrellas}};
     const HIDE=`uniform vec3 uUmb[${umbrellas.length}];float hidden(vec3 p){if(p.z<.05&&abs(p.x)<40.)return 1.;if(p.z<1.75&&abs(p.x)<6.3&&p.y<2.95)return 1.;for(int i=0;i<${umbrellas.length};i++)if(length(p.xz-uUmb[i].xz)<1.45&&p.y<uUmb[i].y)return 1.;return 0.;}`;
     const R=rng(5),inst=(geo,n)=>{const g=new THREE.InstancedBufferGeometry;g.index=geo.index;for(const k in geo.attributes)g.setAttribute(k,geo.attributes[k]);const a=new Float32Array(n*4);for(let i=0;i<a.length;i++)a[i]=R();g.setAttribute('sd',new THREE.InstancedBufferAttribute(a,4));g.instanceCount=n;return g};
@@ -111,8 +111,10 @@ export class Weather{
       `varying float a;varying vec2 u;varying vec3 c;uniform vec3 uSkyCol;void main(){gl_FragColor=vec4(uSkyCol*.7+.35+c,a*smoothstep(.5,.15,length(u))*.9);
       #include <colorspace_fragment>
       }`,{...this.lampU,uSnowF:{value:0}});
-    this.particles=[this.rain,this.splash,this.drip,this.snow];
+    this.particles=[this.rain,this.splash,this.drip,this.snow];this.T8=T
   }
+  bind({lamps,drips,tables,umbrellas}){const L=this.lampU.uL.value;for(let i=0;i<5;i++)L[i].copy(lamps[i]||new THREE.Vector4(0,-99,0,0));umbrellas.forEach((u,i)=>this.lampU.uUmb.value[i]?.copy(u));this.T8.forEach((t,i)=>tables[i]?t.copy(tables[i]):t.set(0,-9,0));
+    const g=this.drip.geometry;g.setAttribute('sd',new THREE.InstancedBufferAttribute(new Float32Array(drips.flatMap(p=>[p[0],p[1],p[2],this.R()])),4));g.instanceCount=drips.length;this.moving=4}
   set(w,h,now){const W=WEATHERS[w]||WEATHERS.sol;this.tgt={...W,hour:h};this.name=w;if(now)this.cur={...this.tgt};this.moving=4}
   update(dt,t){const c=this.cur,g=this.tgt,k=1-Math.exp(-dt*1.4);
     for(const p of['cloud','rain','snow','fog','wind','cold'])c[p]=lerp(c[p],g[p],k);c.wet=lerp(c.wet,g.wet,1-Math.exp(-dt*(g.wet>c.wet?.9:.35)));
