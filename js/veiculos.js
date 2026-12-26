@@ -1,0 +1,22 @@
+import * as THREE from 'three';
+import { Batch, lerp, clamp } from './util.js';
+import { floorY } from './world.js';
+// Bicicletas e motinhas que dá pra pilotar, com garupa. Frente do veículo = +z do grupo.
+const P=Math.PI,mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.3});
+export const TIPO={
+  bike:{n:'bicicleta',max:5.4,ac:5,vira:3.1,y:[.80,.72],off:[.26,.66],roda:.33},
+  moto:{n:'motinha',max:7.6,ac:5.5,vira:2.7,y:[.745,.745],off:[.2,.58],roda:.235}};
+function roda(t){const b=new Batch;if(t==='bike'){b.tor(.31,.022,0,0,0,'#15171c');b.cyl(.03,.03,.07,0,0,0,'#c3c8cf',P/2);for(let i=0;i<6;i++)b.cyl(.004,.004,.6,0,0,0,'#c3c8cf',0,0,i*P/6,5)}else{b.tor(.17,.065,0,0,0,'#17191f');b.cyl(.1,.1,.09,0,0,0,'#aab0b8',P/2);for(let i=0;i<5;i++)b.box(.03,.2,.1,0,0,0,'#7d848d',0,0,i*P/5)}return b.mesh(mat,{recv:false})}
+function corpo(t,c){const o=new Batch;
+  if(t==='bike'){const T=(a,b,r=.018,q=c)=>o.tube([[...a,0],[...b,0]],r,q,2);T([-.52,.33],[-.12,.35]);T([-.12,.35],[-.24,.78]);T([-.52,.33],[-.2,.66]);T([-.12,.35],[.36,.72]);T([-.22,.7],[.36,.78]);T([.52,.33],[.36,.72]);T([.36,.72],[.33,.96]);o.tube([[.30,.99,-.27],[.33,1,-.1],[.33,1,.1],[.30,.99,.27]],.013,'#22252c',8);for(const z of[-1,1])o.cyl(.02,.02,.1,.29,.985,z*.25,'#5a2e1b',P/2);o.ball(.1,-.25,.82,0,'#2a1a12',1.35,.42,.75);o.box(.34,.02,.16,-.62,.67,0,'#3a3f48');for(const z of[-1,1])o.tube([[-.72,.66,z*.07],[-.52,.33,z*.05]],.009,'#3a3f48',2);o.box(.3,.05,.17,-.62,.70,0,'#5a3a24');o.box(.24,.2,.3,.56,.82,0,'#a5733c');o.box(.2,.02,.26,.56,.925,0,'#6b4522');o.ball(.03,.44,.72,0,'#fff3c4');o.cyl(.075,.075,.02,-.12,.35,.05,'#9aa0a8',P/2);for(const s of[-1,1])o.box(.09,.02,.07,-.12+s*.13,.35-s*.05,s*.1,'#22252c');o.ball(.022,.3,1.03,.12,'#e0c060')}
+  else{o.ball(.3,-.42,.47,0,c,1.25,.72,.62);o.box(.5,.05,.26,.05,.25,0,c);o.tube([[.27,.25,0],[.37,.5,0],[.45,.92,0]],.045,c,8);o.box(.06,.5,.36,.33,.52,0,c,0,0,-.18);o.ball(.12,.55,.36,0,c,1.5,.7,.7);o.tube([[.42,.95,-.26],[.45,.98,0],[.42,.95,.26]],.02,'#8d949d',8);for(const z of[-1,1])o.cyl(.025,.025,.1,.42,.95,z*.26,'#22252c',P/2);o.ball(.075,.52,.9,0,'#fff3c4');o.box(.66,.09,.26,-.4,.74,0,'#5a2e1b');for(const z of[-.25,.25])o.cyl(.05,.05,.015,.43,1.13,z,'#c3c8cf',0,0,P/2);o.ball(.04,-.8,.52,0,'#d8413a');o.cyl(.03,.035,.3,-.62,.24,.16,'#8d949d',0,0,P/2)}
+  return o.mesh(mat,{recv:false})}
+const CORES={paris:['moto','#e9e4d8','bike','#2f7d4a'],toquio:['bike','#4a7fa8','moto','#d8413a'],rio:['moto','#f0b429','bike','#2f9fb0'],londres:['bike','#2a4a3a','moto','#b8202a'],novayork:['bike','#c8283a','moto','#2a6fb0'],marrakech:['moto','#1f6f78','bike','#d9a441']};
+export class Veiculos{
+  constructor(blobG,blobT){this.l=[];this.bg=blobG;this.bt=blobT}
+  // dois por lugar: um na vaga de sempre, outro no primeiro cantinho livre da calçada
+  monta(world,livre){const k=world.place,[a,ca,b,cb]=CORES[k]||CORES.paris;const vaga=k==='marrakech'?null:[6.35,5.35,.15];const C=[vaga,[-6.6,5.6,.2],[-7.4,6.6,.2],[8.6,5.6,.1],[-5,8.6,1.5],[5,8.8,1.5],[9.5,7.5,.2],[-11.5,6,.2],[3,9.4,1.5]].filter(Boolean);const pos=[];for(const c of C){if(pos.length===2)break;if(livre(c[0],c[1],.62)&&pos.every(q=>Math.hypot(q[0]-c[0],q[1]-c[1])>1.6))pos.push(c)}while(pos.length<2)pos.push([pos.length*3-1,9.6,1.5]);
+    this.l=[[a,ca],[b,cb]].map(([t,c],i)=>{const[x,z,r]=pos[i],g=new THREE.Group,inc=new THREE.Group,q=new THREE.Group;q.rotation.y=-P/2;const F=roda(t),B=roda(t);if(t==='bike'){F.position.set(.52,.33,0);B.position.set(-.52,.33,0)}else{F.position.set(.55,.235,0);B.position.set(-.5,.235,0)}q.add(corpo(t,c),F,B);inc.add(q);g.add(inc);const bl=new THREE.Mesh(this.bg,this.bt);bl.renderOrder=1;bl.scale.set(1.3,1,2.6);bl.position.y=.012;g.add(bl);world.root.add(g);return{i,t,T:TIPO[t],g,inc,F,B,x,z,r,y:floorY(z),sp:0,n:0,d:null,p:null,lr:r,lean:0}})}
+  update(dt,gente){for(const v of this.l){v.d=v.p=null}for(const p of gente)if(p.mt){const v=this.l[p.mt.v];if(!v)continue;if(p.mt.g)v.p=p;else if(!v.d)v.d=p}
+    for(const v of this.l){if(v.d){v.x=v.d.x;v.z=v.d.z;v.r=v.d.av.g.rotation.y;v.sp=v.d.sp}else v.sp=0;v.y=lerp(v.y,floorY(v.z),1-Math.exp(-dt*10));let dr=(v.r-v.lr+P*3)%(P*2)-P;v.lr=v.r;v.lean=lerp(v.lean,v.d?clamp(-dr/Math.max(dt,.001)*v.sp*.028,-.34,.34):.13,1-Math.exp(-dt*7));v.g.position.set(v.x,v.y,v.z);v.g.rotation.y=v.r;v.inc.rotation.z=v.lean;const w=v.sp*dt/v.T.roda;v.F.rotation.z-=w;v.B.rotation.z-=w;v.g.children[1].visible=true}}
+}

@@ -17,7 +17,7 @@ export class Pegadas{
       }`}));this.mesh.frustumCulled=false;this.mesh.renderOrder=1;scene.add(this.mesh)}
   marca(x,z,r,pe,bloco,areia,k=1){const i=this.i++%N;this.a.setXYZW(i,x,floorY(z)+(areia?.022:.014),z,r);this.b.setXYZW(i,U.uTime.value,bloco?2:pe,areia?1:0,k);this.a.needsUpdate=this.b.needsUpdate=true}
   limpa(){this.b.array.fill(-999);this.b.needsUpdate=true;this.m.clear()}
-  update(gente,praia){for(const p of gente){let o=this.m.get(p);if(!o){this.m.set(p,o={x:p.x,z:p.z,h:0,d:0,pe:0});continue}const mx=p.x-o.x,mz=p.z-o.z,D=Math.hypot(mx,mz);o.x=p.x;o.z=p.z;const areia=praia&&p.z>15.15,coberto=p.z<1.75&&Math.abs(p.x)<6.3,ok=p.seat<0&&p.z>.1&&(areia||U.uSnow.value>.5&&!coberto&&U.uSnow.value);const caiu=o.h>0&&p.h<=0;o.h=p.h;if(!ok||D>1.5){o.d=0;continue}
+  update(gente,praia){for(const p of gente){let o=this.m.get(p);if(!o){this.m.set(p,o={x:p.x,z:p.z,h:0,d:0,pe:0});continue}const mx=p.x-o.x,mz=p.z-o.z,D=Math.hypot(mx,mz);o.x=p.x;o.z=p.z;const areia=praia&&p.z>15.15,coberto=p.z<1.75&&Math.abs(p.x)<6.3,ok=p.seat<0&&!p.mt&&p.z>.1&&(areia||U.uSnow.value>.5&&!coberto&&U.uSnow.value);const caiu=o.h>0&&p.h<=0;o.h=p.h;if(!ok||D>1.5){o.d=0;continue}
       const r=p.av.g.rotation.y,cx=Math.cos(r),sz=Math.sin(r),b=!!p.av.skin,L=s=>this.marca(p.x+cx*s*.085*p.av.scale+(D?0:0),p.z-sz*s*.085*p.av.scale,r,s>0?0:1,b,areia,Math.max(.32,p.av.scale));if(caiu){L(1);L(-1);o.d=0;continue}if(p.h>0)continue;o.d+=D;if(o.d>.42*Math.max(.35,p.av.scale)){o.d=0;o.pe=1-o.pe;L(o.pe?1:-1)}}
     for(const k of this.m.keys())if(!gente.includes(k))this.m.delete(k)}
 }
