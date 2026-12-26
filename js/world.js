@@ -199,5 +199,5 @@ export async function buildWorld(pai,{low,place='paris'}){
       for(const h of halos)h.m.material.opacity=h.k?L*(.75+U.uFogGlass.value*.2):.28+.3*L;cat.scale.y=1+Math.sin(t*1.6)*.03;
       doors.forEach(d=>{const a=near?1.75*d.s:0;d.h.rotation.y+=(-a-d.h.rotation.y)*(1-Math.exp(-dt*5))});
       for(const w of windows)if((w.f=(w.f||0)+dt)>1.5&&w.dirty){w.f=0;w.g.fillStyle='rgba(0,0,0,.022)';w.g.fillRect(0,0,768,352);w.t.needsUpdate=true}}};
-  world.noMirror.push(...ground,im,...ar);
+  world.noMirror.push(...ground,im,...ar);for(const g of ground)if(!g.material.transparent)g.renderOrder=5;
   world.dispose=()=>{pai.remove(scene);const seen=new Set;scene.traverse(q=>{q.geometry?.dispose();for(const m of[].concat(q.material||[])){if(seen.has(m))continue;seen.add(m);for(const k of['map','normalMap','emissiveMap'])m[k]?.dispose();m.dispose()}q.dispose?.()})};return world}

@@ -71,7 +71,7 @@ export class Weather{
        c=mix(c,cl,f*smoothstep(-.02,.16,n.y)*(.75+.25*uCloud));c+=uFl*vec3(.5,.55,.8)*(.4+f);gl_FragColor=vec4(c,1.);
        #include <tonemapping_fragment>
        #include <colorspace_fragment>
-      }`}));this.sky.frustumCulled=false;this.sky.renderOrder=-10;scene.add(this.sky);
+      }`}));this.sky.frustumCulled=false;this.sky.renderOrder=10;scene.add(this.sky);
     // chuva: riscos que só acendem perto dos postes
     const LP=lamps.slice(0,5).map(v=>v.clone());umbrellas=umbrellas.map(v=>v.clone());tables=tables.map(v=>v.clone());while(LP.length<5)LP.push(new THREE.Vector4(0,-99,0,0));
     this.lampU={uL:{value:LP},uLamp:U.uLamp,uTime:U.uTime,uRain:U.uRain,uWind:U.uWind,uC:U.uCam,uSkyCol:U.uSkyCol,uUmb:{value:umbrellas}};
