@@ -116,19 +116,20 @@ export class Weather{
   bind({lamps,drips,tables,umbrellas}){const L=this.lampU.uL.value;for(let i=0;i<5;i++)L[i].copy(lamps[i]||new THREE.Vector4(0,-99,0,0));umbrellas.forEach((u,i)=>this.lampU.uUmb.value[i]?.copy(u));this.T8.forEach((t,i)=>tables[i]?t.copy(tables[i]):t.set(0,-9,0));
     const g=this.drip.geometry;g.setAttribute('sd',new THREE.InstancedBufferAttribute(new Float32Array(drips.flatMap(p=>[p[0],p[1],p[2],this.R()])),4));g.instanceCount=drips.length;this.moving=4}
   set(w,h,now){const W=WEATHERS[w]||WEATHERS.sol;this.tgt={...W,hour:h};this.name=w;if(now)this.cur={...this.tgt};this.moving=4}
-  update(dt,t){const c=this.cur,g=this.tgt,k=1-Math.exp(-dt*1.4);
+  update(dt,t){const c=this.cur,g=this.vacuo?{...this.tgt,cloud:0,rain:0,snow:0,fog:.0006,wet:0,wind:0,cold:0,hour:.4,storm:0}:this.tgt,k=1-Math.exp(-dt*1.4);
     for(const p of['cloud','rain','snow','fog','wind','cold'])c[p]=lerp(c[p],g[p],k);c.wet=lerp(c.wet,g.wet,1-Math.exp(-dt*(g.wet>c.wet?.9:.35)));
     let dh=g.hour-c.hour;if(dh>12)dh-=24;if(dh<-12)dh+=24;c.hour=(c.hour+dh*k+24)%24;this.moving=Math.max(0,this.moving-dt);
     let i=0;while(i<K.length-2&&K[i+1].h<=c.hour)i++;const a=K[i],b=K[i+1],f=(c.hour-a.h)/(b.h-a.h),mix=(p,o)=>o.copy(a[p]).lerp(b[p],f);
     const night=lerp(a.n,b.n,f),amb=lerp(a.amb,b.amb,f),si=lerp(a.i,b.i,f),S=this.skyU,ov=smooth(.3,1,c.cloud);
     mix('top',S.uTop.value);mix('hor',S.uHor.value);mix('sun',S.uSunC.value);
+    if(this.vacuo){S.uTop.value.set('#01020a');S.uHor.value.set('#090d1f');S.uSunC.value.set('#e6efff')}
     const grey=new THREE.Color('#8c99ad').lerp(new THREE.Color('#121829'),night);if(night>.15&&night<.95)grey.lerp(S.uHor.value,.08);S.uTop.value.lerp(grey.clone().multiplyScalar(.62-c.rain*.12),ov*.9);S.uHor.value.lerp(grey,ov*.95);
     const day=(c.hour-6)/13,an=night>.8?2.0:clamp(day,.04,.96)*Math.PI;S.uSunD.value.set(Math.cos(an)*.9,Math.max(.12,Math.sin(an)*.85),.62).normalize();
-    this.sun.position.copy(S.uSunD.value).multiplyScalar(38).add(this.sun.target.position);this.sun.color.copy(S.uSunC.value);this.sun.intensity=si*(1-ov*.94);
+    this.sun.position.copy(S.uSunD.value).multiplyScalar(38).add(this.sun.target.position);this.sun.color.copy(S.uSunC.value);this.sun.intensity=si*(1-ov*.94)*(this.vacuo?4.6:1);
     if(this.name==='tempestade'||g.storm){this.nextFlash-=dt;if(this.nextFlash<0){this.flash=1;this.nextFlash=9+Math.random()*14;this.onThunder()}}
     this.flash*=Math.exp(-dt*5);const fl=this.flash*(Math.sin(t*60)>-.3?1:.2);S.uFl.value=fl;S.uCloud.value=c.cloud;
     this.hemi.color.copy(S.uTop.value).lerp(S.uHor.value,.45).lerp(new THREE.Color('#fff'),.22);this.hemi.groundColor.copy(S.uHor.value).multiplyScalar(.45).lerp(new THREE.Color('#5a4030'),.35);
-    this.hemi.intensity=amb*(1+ov*.75*(1-night))*1.55+fl*3;
+    this.hemi.intensity=amb*(1+ov*.75*(1-night))*1.55*(this.vacuo?1.5:1)+fl*3;if(this.vacuo){this.hemi.color.set('#8fb0ff');this.hemi.groundColor.set('#3a3f52')}
     const fc=S.uHor.value.clone().lerp(S.uTop.value,.25);this.scene.fog.color.copy(fc);this.scene.fog.density=c.fog;
     U.uTime.value=t;U.uWet.value=c.wet;U.uRain.value=c.rain;U.uSnow.value=c.snow;U.uWind.value=c.wind;U.uNight.value=night;U.uLamp.value=clamp(Math.max(smooth(.15,.6,night),ov*.75*smooth(.2,.9,c.rain+c.snow+c.fog*14)),0,1);
     U.uFogGlass.value=c.cold;U.uSkyCol.value.copy(fc);U.uGlassCol.value.copy(fc).lerp(new THREE.Color('#ffd9a8'),.35+.2*night).multiplyScalar(.85);

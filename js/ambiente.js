@@ -29,8 +29,19 @@ export class Ambiente{
     toquio:[['cigarra',5,10,'d'],['furin',6,15],['semaforo',18,38],['corvo',16,36,'d'],['grilo',2,5,'n']],
     rio:[['onda',4.2,6.2,'',1],['gaivota',6,15,'d'],['passaro',9,20,'d'],['grilo',4,9,'n']],
     londres:[['bigben',34,75],['motor',10,22],['corvo',11,26,'d'],['passaro',9,22,'d']],
+    nordeste:[['onda',4.4,6.6,'',1],['gaivota',9,20,'d'],['vento',7,14],['grilo',3,7,'n']],
+    neve:[['vento',5,11],['sininho',9,22],['coruja',10,24,'n'],['latido',18,40]],
+    espaco:[['bip',4,10],['radio',14,30],['zumbido',5,8,'',1],['sonar',11,22]],
     novayork:[['buzina',5,14],['motor',7,16],['sirene',26,60],['pombo',12,28,'d']],
     marrakech:[['feira',2.6,5,'',1],['martelo',8,18,'d'],['passaro',7,16,'d'],['furin',16,34],['grilo',3,7,'n']]};
+  vento(t){this.sopro(t,5+R()*3,.09,260,760,{ft:'bandpass',q:1.1,pico:.5,pan:this.pan(R()*1.6-.8)})}
+  sininho(t){const p=this.pan(R()*1.4-.7);for(let i=0;i<5+(R()*4|0);i++){const f=2100*(1+(i%3)*.06);this.voz(t+i*.19+R()*.04,[[0,f],[.35,f]],.018,'triangle',{a:.002,s:.02,pan:p})}}
+  coruja(t){const p=this.pan(R()*1.6-.8);for(const[q,l]of[[0,.3],[.5,.18],[.76,.5]])this.voz(t+q,[[0,370],[l*.4,410],[l,350]],.04,'sine',{a:.05,pan:p})}
+  latido(t){const p=this.pan(R()*1.6-.8);for(let i=0;i<2+(R()*2|0);i++)this.voz(t+i*.32,[[0,480],[.05,620],[.13,280]],.025,'sawtooth',{ft:'bandpass',cut:900,q:1.4,pan:p})}
+  bip(t){const p=this.pan(R()*1.6-.8),f=[880,1175,1320,1760][R()*4|0];for(let i=0;i<1+(R()*4|0);i++)this.voz(t+i*.14,[[0,f],[.07,f]],.02,'sine',{a:.004,pan:p})}
+  radio(t){const p=this.pan(R()-.5);this.sopro(t,.18,.06,2200,2600,{ft:'bandpass',q:2,pan:p});for(let i=0;i<9;i++){const f=160+R()*120;this.voz(t+.25+i*.14,[[0,f],[.05,f*1.3],[.11,f*.9]],.04,'sawtooth',{ft:'bandpass',cut:1500,q:4,pan:p})}this.voz(t+1.7,[[0,2475],[.22,2475]],.022,'sine',{pan:p})}
+  zumbido(t){this.voz(t,[[0,55],[4,57],[9,55]],.05,'triangle',{cut:180,a:3,s:.5})}
+  sonar(t){this.voz(t,[[0,1040],[2.6,990]],.03,'sine',{a:.004,s:.02,pan:this.pan(R()*1.4-.7)})}
   sino1(t){this.sino(t,hz(57),.035,5);this.sino(t+2.3,hz(57),.03,5)}
   troca(l){this.l=l;this.prox={}}
   // chamado sempre: agenda o que cair no próximo segundo

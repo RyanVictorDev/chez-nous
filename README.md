@@ -39,3 +39,11 @@ Com `?local` no endereço, as salas funcionam só entre abas do mesmo navegador,
 | `js/audio.js` | Sons e música, gerados na hora |
 
 Os jogadores se conectam direto um no outro por WebRTC, com a biblioteca [Trystero](https://github.com/dmotz/trystero) (MIT). Por isso, quem está na mesma sala consegue descobrir o IP dos outros, e em algumas redes a conexão pode falhar.
+
+## Jogos, poções e bichinhos
+
+- **Jogos em grupo** (`js/jogos.js`): corrida, guerra de comida, desenha e adivinha, esconde-esconde, turno de garçom, karaokê e futebol. Quem abre o jogo é o juiz.
+- **Jogos de mesa** (`js/mesa.js`): velha, dominó e cartas malucas, com robô.
+- **Poções** (`js/pocoes.js`), **comida que gruda** (`js/comida.js`), **bichinhos** (`js/pets.js`) e **álbum** no varal do café.
+- **Lugares** (`js/places.js`, `js/lugares2.js`): Paris, Tóquio, Rio, Londres, Nova York, Marrakech, Jericoacoara, Zermatt e Estação Lunar.
+- `teste.html` confere a conexão entre dois aparelhos.

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Batch, clamp, lerp, rng } from './util.js';
+import { Batch, clamp, lerp, rng, GRAV } from './util.js';
 import { floorY, FLOOR } from './world.js';
 import { PALAVRAS, limpa, perto } from './palavras.js';
 import { MUNI } from './comida.js';
@@ -135,7 +135,7 @@ export class Bola{
   chuta(o,f){const b=this.b,me=this.c.me,dx=b.x-me.x,dz=b.z-me.z,d=Math.hypot(dx,dz)||1,hx=Math.sin(me.r),hz=Math.cos(me.r);let vx=dx/d*.55+hx*.75,vz=dz/d*.55+hz*.75;const q=Math.hypot(vx,vz)||1,s=(f?10.5:2.4+me.sp*1.35)*clamp(me.av.scale,.55,1.6);b.vx=vx/q*s;b.vz=vz/q*s;b.vy=f?3.6*clamp(me.av.scale,.6,1.4):.9+me.sp*.2;b.y=Math.max(b.y,.2);this.n++;this.tq=agora();this.manda();this.c.snd.puff(f?220:420,.09,f?.5:.22,.8);if(f)me.av.emote('empurra1')}
   perto(){const me=this.c.me;if(!this.m.visible||me.seat>=0||me.mt)return null;return Math.hypot(this.b.x-me.x,this.b.z-me.z)<1.05*clamp(me.av.scale,.8,1.6)&&this.b.y<1.5?{k:'chuta',label:'Chutar',f:()=>this.chuta(me,true)}:null}
   update(dt,T){const f=this.c.world().campo,c=this.c;let b=this.b;this.m.visible=this.sb.visible=!!f;const el=c.$('gols');if(!f){el.hidden=true;return}if(this.lug!==c.world().place){this.zera();this.lug=c.world().place;b=this.b;const[x,z]=this.centro();b.x=x;b.z=z}
-    const chao=floorY(b.z)+.17;b.vy-=9.8*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;if(b.y<chao){b.y=chao;if(b.vy<-1)c.snd.puff(300,.06,clamp(-b.vy*.03,0,.15)*(this.dentro(6)?1:.2));b.vy=b.vy<-.8?-b.vy*.56:0;const k=Math.exp(-dt*1.15);b.vx*=k;b.vz*=k}
+    const chao=floorY(b.z)+.17;b.vy-=9.8*GRAV.k*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;if(b.y<chao){b.y=chao;if(b.vy<-1)c.snd.puff(300,.06,clamp(-b.vy*.03,0,.15)*(this.dentro(6)?1:.2));b.vy=b.vy<-.8?-b.vy*.56:0;const k=Math.exp(-dt*1.15);b.vx*=k;b.vz*=k}
     const zc=(f[2]+f[3])/2,boca=Math.abs(b.z-zc)<1.35&&b.y<1.55;if(b.z<f[2]+.17){b.z=f[2]+.17;b.vz=Math.abs(b.vz)*.65}if(b.z>f[3]-.17){b.z=f[3]-.17;b.vz=-Math.abs(b.vz)*.65}for(const[s,x]of[[-1,f[0]],[1,f[1]]])if(s*(b.x-x)>-.17)if(boca){if(s*(b.x-x)>.75){b.vx*=.2;b.x=x+s*.75}if(s*(b.x-x)>.12&&!this.gol&&this.d===c.eu()){s>0?this.a++:this.bb++;this.n++;this.manda();this.festa()}}else{b.x=x-s*.17;b.vx=-s*Math.abs(b.vx)*.65}
     if(this.gol&&agora()>this.gol){this.gol=0;if(this.d===c.eu()||!this.d){const[x,z]=this.centro();Object.assign(b,{x,z,y:3,vx:0,vy:0,vz:0});this.n++;this.manda()}}
     const me=c.me;if(!this.gol&&me.seat<0&&!me.mt&&c.jogo()&&agora()-this.tq>230){const R=.17+.24*clamp(me.av.scale,.5,2);if(Math.hypot(b.x-me.x,b.z-me.z)<R&&b.y-me.y<1.1*me.av.scale+.2)this.chuta(me,false)}
