@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildBlocks } from './skin.js';
-import { cv, tex, mat4, rng, clamp, lerp } from './util.js';
+import { cv, tex, mat4, rng, clamp, lerp, altura } from './util.js';
 const PI=Math.PI;
 export const SKINS=['#ffe3d0','#fbd3b4','#f0bd94','#dfa276','#c68454','#a9683e','#87502f','#643a24','#472819','#c9b2e8','#9fd0b4','#8fb8e6'];
 export const HAIRC=['#17120f','#3a2318','#6b3f22','#a4622d','#d79a4a','#f0d08a','#f4efe6','#8e8f98','#b5382c','#e0673a','#e98fb0','#8b5cc7','#3f74c9','#2f9a8a'];
@@ -9,7 +9,7 @@ export const CLOTHC=['#1f2430','#f3ece0','#8d8f97','#b5342e','#e2725b','#e5a83b'
 export const EYEC=['#3b2314','#6b4423','#a4772f','#4f7d46','#3f7fb8','#7da7c4','#6f6f78','#7a4fb0'];
 // definição do editor: aba -> campos
 export const TABS=[
- {k:'corpo',n:'Corpo',cam:'full',f:[{k:'sk',n:'Pele',c:SKINS},{k:'ht',n:'Altura',r:[0,10]},{k:'bw',n:'Largura',r:[0,10]},{k:'hs',n:'Tamanho da cabeça',r:[0,10]}]},
+ {k:'corpo',n:'Corpo',cam:'full',f:[{k:'sk',n:'Pele',c:SKINS},{k:'ht',n:'Altura',r:[-20,10]},{k:'bw',n:'Largura',r:[0,10]},{k:'hs',n:'Tamanho da cabeça',r:[0,10]}]},
  {k:'rosto',n:'Rosto',cam:'head',f:[{k:'fs',n:'Formato',o:['Redondo','Oval','Quadrado','Coração','Fino']},{k:'ns',n:'Nariz',o:['Botão','Médio','Arrebitado','Largo','Comprido','Nenhum']},{k:'mo',n:'Boca',o:['Sorriso','Sorrisão','Serena','De lado','Biquinho','Dentinhos','Lábios']},{k:'mk',n:'Detalhes',o:['Nada','Sardas','Blush','Sardas e blush','Pinta','Cicatriz','Olheiras']}]},
  {k:'mod',n:'Modelar',cam:'head',mod:1,f:[{k:'nz',n:'Nariz: tamanho',g:'Rosto',b:1},{k:'nl',n:'Nariz: comprimento',b:1},{k:'oz',n:'Orelhas: tamanho',b:1},{k:'op',n:'Orelhas: altura',b:1},{k:'ez',n:'Olhos: tamanho'},{k:'ed',n:'Olhos: distância'},{k:'eh',n:'Olhos: posição'},{k:'bz',n:'Boca'},{k:'qx',n:'Queixo'},{k:'bq',n:'Bochechas'},{k:'cw',n:'Cabeça: largura',b:1},{k:'ch',n:'Cabeça: altura',b:1},{k:'gd',n:'Fininho ou gordão',g:'Corpo',cam:'full',b:1},{k:'mu',n:'Músculos',cam:'full'},{k:'pe',n:'Pescoço',cam:'top',b:1},{k:'bg',n:'Barriga',cam:'full',b:1},{k:'al',n:'Braços: tamanho',cam:'full',b:1},{k:'gb',n:'Braços: grossura',cam:'full',b:1},{k:'mz',n:'Mãos',cam:'full'},{k:'ll',n:'Pernas: tamanho',cam:'full',b:1},{k:'gp',n:'Pernas: grossura',cam:'full',b:1},{k:'fz',n:'Pés',cam:'full'}].map(f=>({...f,r:[0,20],mod:1}))},
  {k:'olhos',n:'Olhos',cam:'head',f:[{k:'ey',n:'Olhos',o:['Redondos','Amendoados','Com cílios','Sonolentos','Felizes','Pontinhos','Grandões','Gatinho']},{k:'ec',n:'Cor dos olhos',c:EYEC},{k:'br',n:'Sobrancelhas',o:['Naturais','Grossas','Finas','Arqueadas','Bravas','Preocupadas','Sem']}]},
@@ -25,7 +25,7 @@ export const PRONTOS={'Normal':{},'Palito':{gd:0,ll:15,al:14,cw:6,mz:14,fz:14},'
 const mv=(v,a,b)=>v<10?a+(1-a)*v/10:1+(b-1)*(v-10)/10;
 export const DEF={gd:10,mu:10,gb:10,gp:10,nz:10,nl:10,oz:10,op:10,ez:10,ed:10,eh:10,bz:10,qx:10,bq:10,cw:10,ch:10,pe:10,bg:10,al:10,mz:10,ll:10,fz:10,sk:'#f0bd94',ht:5,bw:5,hs:5,fs:0,ns:0,mo:0,mk:2,ey:0,ec:'#3b2314',br:0,ha:1,hc:'#3a2318',be:0,bc:'#3a2318',to:1,tc:'#f3ece0',td:'#24365f',tp:1,bo:0,bd:'#24365f',sh:0,sc:'#f3ece0',hat:0,hatc:'#b5342e',gl:0,glc:'#17191f',ne:0,nc:'#b5342e',ba:0,bac:'#7b4a2b',ea:0};
 const HEX=/^#[0-9a-f]{6}$/i;
-export function clean(a){const o={...DEF};if(a&&typeof a==='object')for(const f of FIELDS){const v=a[f.k];if(f.c){if(typeof v==='string'&&HEX.test(v))o[f.k]=v}else{const mx=f.r?f.r[1]:f.o.length-1;if(Number.isFinite(v))o[f.k]=clamp(Math.round(v),0,mx)}}return o}
+export function clean(a){const o={...DEF};if(a&&typeof a==='object')for(const f of FIELDS){const v=a[f.k];if(f.c){if(typeof v==='string'&&HEX.test(v))o[f.k]=v}else{const mx=f.r?f.r[1]:f.o.length-1;if(Number.isFinite(v))o[f.k]=clamp(Math.round(v),f.r?f.r[0]:0,mx)}}return o}
 export function random(){const p=a=>a[Math.random()*a.length|0],o={};for(const f of FIELDS)o[f.k]=f.mod?10:f.c?p(f.c):f.r?3+(Math.random()*5|0):Math.random()*f.o.length|0;o.sk=p(SKINS.slice(0,9));if(Math.random()<.55)o.be=0;if(Math.random()<.5)o.hat=0;if(Math.random()<.55)o.gl=0;if(Math.random()<.6)o.ba=0;if(Math.random()<.5)o.ne=0;o.bc=o.hc;return o}
 const mc=new Map;function mat(c,r=.78,m=0,o){const k=c+r+m+(o?JSON.stringify(o):'');if(!mc.has(k))mc.set(k,new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o}));return mc.get(k)}
 const shade=(c,k)=>'#'+new THREE.Color(c).multiplyScalar(k).getHexString();
@@ -91,7 +91,7 @@ export class Avatar{
   dispose(){this.g.traverse(o=>{if(o.userData.own){o.geometry?.dispose()}});this.faces?.forEach(f=>f.dispose());this.skinRes?.forEach(r=>r.dispose());this.skinRes=null}
   setSkin(px){this.skin=px||null;this.build(this.a)}
   build(raw){const a=this.a=clean(raw);this.dispose();this.g.clear();this.fi=-1;if(this.skin){this.ver=(this.ver||0)+1;buildBlocks(this);this.aL.el.name=this.aR.el.name='el';this.aL.hd.name=this.aR.hd.name='hd';this.hold(this.held,true);return}this.sitY=.075;this.hd2=null;this.wings=null;this.ver=(this.ver||0)+1;const G=(p,x=0,y=0,z=0)=>{const g=new THREE.Group;g.position.set(x,y,z);p.add(g);return g},ms=(p,geo,m,x=0,y=0,z=0)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);p.add(q);return q};
-    const V=(k,x,y)=>mv(a[k],x,y),own=(k,f,def)=>{if(def)return cg(k,f);const g=f();g._own=1;return g};const kL=V('ll',.32,2.1),kF=V('fz',.6,3.4),kA=V('al',.45,2.1),kH=V('mz',.5,3.1);const grossa=(g,k)=>{for(const c of g.children)if(c.isMesh){c.scale.x*=k;c.scale.z*=k}};const estica=(g,k,fora)=>{for(const c of g.children)if(c!==fora){c.position.y*=k;if(c.isMesh)c.scale.y*=k}else c.position.y*=k};this.legH=LEG*2*kL+.045+.028*(kF-1);this.kL=kL;const sk=mat(a.sk,.62),gG=(a.gd-10)/10,gM=(a.mu-10)/10,bw=(.84+a.bw*.034)*mv(a.gd,.4,2.15)*(1+Math.max(0,gM)*.16),H=.88+a.ht*.024;this.scale=H;this.g.scale.setScalar(H);
+    const V=(k,x,y)=>mv(a[k],x,y),own=(k,f,def)=>{if(def)return cg(k,f);const g=f();g._own=1;return g};const kL=V('ll',.32,2.1),kF=V('fz',.6,3.4),kA=V('al',.45,2.1),kH=V('mz',.5,3.1);const grossa=(g,k)=>{for(const c of g.children)if(c.isMesh){c.scale.x*=k;c.scale.z*=k}};const estica=(g,k,fora)=>{for(const c of g.children)if(c!==fora){c.position.y*=k;if(c.isMesh)c.scale.y*=k}else c.position.y*=k};this.legH=LEG*2*kL+.045+.028*(kF-1);this.kL=kL;const sk=mat(a.sk,.62),gG=(a.gd-10)/10,gM=(a.mu-10)/10,bw=(.84+a.bw*.034)*mv(a.gd,.4,2.15)*(1+Math.max(0,gM)*.16),H=altura(a.ht);this.scale=H;this.g.scale.setScalar(H);
     const pat=cloth(a.tp,a.tc,a.td),m1=pat?cg('m'+pat.uuid,()=>new THREE.MeshStandardMaterial({map:pat,roughness:.85})):mat(a.tc,.85),m2=mat(a.td,.85),pants=mat(a.bd,.88),shoe=mat(a.sc,.6);
     const body=this.body=G(this.g,0,this.legH,0),torso=this.torso=G(body);
     const lat=(pts,s=22)=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),s);
