@@ -22,7 +22,7 @@ export function vista2(K,v,placa,campo){const{o,om,lg,col,seats}=K;const lados=(
     // varal de luzinhas
     om.tube(Array.from({length:15},(_,i)=>[-12.9+i*.82,F+2.85-Math.sin(i/14*P*3)**2*.35,16.1]),.008,'#2a2320',40);for(let i=0;i<15;i++)lg.ball(.055,-12.9+i*.82,F+2.8-Math.sin(i/14*P*3)**2*.35,16.1,['#ffcf7a','#ff9a5a','#ffe2a8'][i%3]);for(const x of[-13,-1.3])o.cyl(.05,.06,3,x,F+1.5,16.1,'#8a6a48')}
   if(v==='alpes'){terreno(K,v);
-    const r=rng(8);for(let i=0;i<46;i++){const x=(r()-.5)*96,z=25+r()*26;pinheiro(o,x,F+Math.max(0,(z-24)/16)*2.6-.4,z,.9+r()*1.1,r)}
+    const r=rng(8);for(let i=0;i<46;i++){const x=(r()-.5)*96,z=25+r()*26;pinheiro(o,x,F+Math.max(0,(z-24)/16)*2.6-.4,z,.9+r()*1.1,r,K)}
     // chalés acesos lá longe
     for(const[x,z,s2]of[[-22,37,1.3],[-9,43,1.1],[12,40,1.2],[25,36,1.4]]){const y=F+2.6;o.at(x,y,z,P,s2);lg.at(x,y,z,P,s2);chale(o,lg,3.4,2.6,3);o.home();lg.home()}
     // boneco de neve, fogueira com troncos
@@ -47,7 +47,7 @@ export function vista2(K,v,placa,campo){const{o,om,lg,col,seats}=K;const lados=(
     o.at(-16.6,F,20.4,.3);om.at(-16.6,F,20.4,.3);for(const s of[-1,1])for(let i=0;i<2;i++)o.box(1.5,.05,1.9,s*.82,1.35,(i-.5)*2,'#1f3f8a',.5);for(const s of[-1,1])for(let i=0;i<4;i++)om.box(1.5,.055,.03,s*.82,1.36,0,'#c9d2dc',.5);om.cyl(.06,.06,1.3,0,.65,0,'#c9d2dc');o.home();om.home();col.c.push([-16.6,20.4,.6]);
     o.at(-7.2,F,16.8);om.cyl(.02,.02,2.1,-7.2,F+1.05,16.8,'#dfe6ee');o.box(.8,.5,.02,.42,1.8,0,'#1f8a4a');o.add(new THREE.CylinderGeometry(.24,.24,.03,4),'#f2c21e',mat4(.42,1.8,0,P/2,0,0,1.3,1,.8));o.ball(.1,.42,1.8,.012,'#24408a',1,1,.25);o.home();col.c.push([-7.2,16.8,.1])}
 }
-export function pinheiro(o,x,y,z,s,r=Math.random){const h=[];o.cyl(.1*s,.15*s,.9*s,x,y+.4*s,z,'#5a3f2c');for(let i=0;i<4;i++){const q=1-i*.21,Y=y+(1.15+i*.72)*s;o.add(new THREE.ConeGeometry(1.05*q*s,1.25*s,9,1),['#2f5a44','#36654c','#2a5040'][i%3],mat4(x,Y,z,0,r()*3));o.add(new THREE.ConeGeometry(.82*q*s,.62*s,9,1),'#f4f8ff',mat4(x,Y+.36*s,z,0,r()*3))}}
+export function pinheiro(o,x,y,z,s,r=Math.random,K){const h=[];if(K){K.verde.pinho.push([x,y,z,s]);o.cyl(.02*s,.1*s,2.9*s,x,y+2.1*s,z,'#5a3f2c',0,0,0,7)}o.cyl(.1*s,.15*s,.9*s,x,y+.4*s,z,'#5a3f2c');for(let i=0;i<4;i++){const q=1-i*.21,Y=y+(1.15+i*.72)*s;(K?K.cp:o).add(new THREE.ConeGeometry(1.05*q*s,1.25*s,9,1),['#2f5a44','#36654c','#2a5040'][i%3],mat4(x,Y,z,0,r()*3));(K?K.cp:o).add(new THREE.ConeGeometry(.82*q*s,.62*s,9,1),'#f4f8ff',mat4(x,Y+.36*s,z,0,r()*3))}}
 export function cristal(o,lg,x,y,z,s,c='#7af0ff'){o.cyl(.34*s,.42*s,.3,x,y+.15,z,'#aab4c2',0,0,0,8);for(let i=0;i<7;i++){const a=i*.9,h=(i?.7+((i*37)%10)*.07:2.5)*s,q=i?.24*s:0;lg.add(new THREE.CylinderGeometry(0,.1*s*(i?1:1.6),h,6),i%3===1?'#c58aff':c,mat4(x+Math.cos(a)*q,y+.28+h/2,z+Math.sin(a)*q,Math.sin(a)*.3*(i?1:0),0,-Math.cos(a)*.3*(i?1:0)))}}
 export function chale(o,lg,w,h,d){o.box(w,h,d,0,h/2,0,'#7a4a2c');for(let i=0;i<5;i++)o.box(w+.04,.05,d+.04,0,.35+i*h/5,0,'#5f381f');for(const s of[-1,1]){o.box(w*.72,.14,d+1,s*w*.27,h+.52,0,'#5a3a26',0,0,-s*.72);o.box(w*.72,.16,d+1.05,s*w*.27,h+.66,0,'#f6f9ff',0,0,-s*.72)}const t=new THREE.CylinderGeometry(0,w*.5,h*.42,4,1);for(const x of[-.7,.7])lg.box(.6,.6,.04,x,h*.45,d/2+.03,'#ffc978');o.box(.5,1.1,.5,w*.25,h+1.1,-d*.2,'#8a7f78');o.box(.56,.12,.56,w*.25,h+1.68,-d*.2,'#f6f9ff')}
 // telhados dos prédios
