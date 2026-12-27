@@ -1,3 +1,4 @@
+import { PESCA } from './ultra.js';
 import * as THREE from 'three';
 import { Batch, clamp, mat4 } from './util.js';
 // Pescaria: lança, espera beliscar, fisga e puxa sem arrebentar a linha. Cada lugar tem cinco achados.
@@ -16,7 +17,7 @@ export const PEIXES={
  espaco:[['🐟','Lambari espacial','peixe','#8a7aff','#5affd0',8,20],['☄️','Meteorito morno','bola','#6f6258','#ff8a3a',10,30],['🛰️','Satélite aposentado','caixa','#c9d2dc','#3b63a8',60,120],['🐙','Polvo da cratera','polvo','#5affa0','#2f8f7a',30,90],['🛸','Disco voador de bolso','disco','#dfe8f2','#ff6ac8',20,35]]};
 export const RARO=['Comum','Comum','Difícil','Raro','Lendário'],VALE=[2,3,5,9,25],PESO=[38,27,18,12,5];
 const P=Math.PI,cache={},mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.15});
-export function modelo(l,i){const k=l+i;if(!cache[k]){const[, ,f,c,d]=PEIXES[l][i],b=new Batch,olho=(x,y,z)=>{for(const s of[-1,1])b.ball(.022,x,y,z*s,'#fff',1,1,1,8),b.ball(.013,x+.008,y,(z+.013)*s,'#15110f',1,1,1,7)};
+export function modelo(l,i){if(PESCA.f&&PEIXES[l][i][2]==='peixe')return PESCA.f(PEIXES[l][i],i);const k=l+i;if(!cache[k]){const[, ,f,c,d]=PEIXES[l][i],b=new Batch,olho=(x,y,z)=>{for(const s of[-1,1])b.ball(.022,x,y,z*s,'#fff',1,1,1,8),b.ball(.013,x+.008,y,(z+.013)*s,'#15110f',1,1,1,7)};
   if(f==='peixe'){b.ball(.13,0,0,0,c,1.75,1,.55,18);b.ball(.115,.01,-.03,0,d,1.6,.85,.56,16);const t=new THREE.ConeGeometry(.12,.17,3);b.add(t,d,mat4(-.28,0,0,0,0,-P/2,1,1,.25));b.add(new THREE.ConeGeometry(.07,.13,3),d,mat4(-.02,.14,0,0,0,.5,1,1,.25));for(const s of[-1,1])b.add(new THREE.ConeGeometry(.04,.1,3),d,mat4(.03,-.05,s*.075,s*.8,0,-.9,1,1,.3));olho(.15,.03,.052)}
   else if(f==='longo'){b.tube([[-.32,0,0],[-.16,.05,.05],[0,-.02,-.04],[.18,.04,.03],[.32,0,0]],.045,c,30);b.ball(.05,.33,0,0,c,1.4,.9,.9,12);for(let q=0;q<6;q++)b.tor(.046,.006,-.24+q*.09,.02,0,d,0,P/2);if(i!==1||l!=='paris')olho(.35,.02,.034)}
   else if(f==='polvo'){b.ball(.12,0,.05,0,c,1,1.1,1,18);for(let q=0;q<8;q++){const a=q/8*P*2;b.tube([[Math.cos(a)*.06,0,Math.sin(a)*.06],[Math.cos(a)*.15,-.08,Math.sin(a)*.15],[Math.cos(a)*.2,-.05-(q%2)*.07,Math.sin(a)*.2]],.022,q%2?c:d,8)}olho(.09,.07,.045)}

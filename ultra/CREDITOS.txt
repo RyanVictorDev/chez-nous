@@ -9,6 +9,6 @@ Modelos
 - Golfinho, gaivota e gato: esculpidos para o Chez Nous.
 
 Texturas (combinadas e retrabalhadas)
-- Casca de árvore e fundo do mar: Babylon.js Assets, CC BY 4.0
+- Folhas, casca de árvore e fundo do mar: Babylon.js Assets, CC BY 4.0
 - Grama, pedra, piso de madeira e areia: ambientCG (Grass001, Rock020, WoodFloor043, Ground092C), CC0
 - Terra e trilha: Poly Haven, CC0

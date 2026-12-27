@@ -1,8 +1,10 @@
 import * as THREE from 'three';
-import { U } from './weather.js';
+import { U, weatherize } from './weather.js';
+import { FOTO } from './folhas.js';
+import { plantaArvores } from './arvore.js';
 // Gráficos Ultra: texturas com detalhe de foto, peixes e bichos esculpidos e pelo de verdade.
 // Nada daqui é baixado enquanto a opção está desligada, e desligar devolve o visual de sempre.
-export const UL={on:false};
+export const UL={on:false},PESCA={f:null};
 const P=Math.PI,PT=new URL('../ultra/',import.meta.url),TX={},BI={},TL=new THREE.TextureLoader;
 const foto=(n,cor=true)=>TX[n]??=TL.loadAsync(new URL(n+'.webp',PT).href).then(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=16;if(cor)t.colorSpace=THREE.SRGBColorSpace;return t}).catch(e=>{delete TX[n];throw e});
 const A={'<i2':Int16Array,'|i1':Int8Array,'<u2':Uint16Array,'|u1':Uint8Array,'<u4':Uint32Array};
@@ -32,7 +34,7 @@ function grao(m,t,esc,forca,v){const ob=m.onBeforeCompile,ck=m.customProgramCach
 let desfaz=[],vez=0;
 const troca=(o,k,v)=>{const a=o[k];o[k]=v;desfaz.push(()=>o[k]=a)};
 async function textura(m,n,{rep,cor,nor,esc=1,imp}={}){const[a,b]=await Promise.all([foto(n),nor===false?null:foto(n+'_n',false)]);return()=>{const usa=t=>{const c=t.clone();const r=rep||(m.map?m.map.repeat.toArray():[1,1]);c.repeat.set(...r);c.needsUpdate=true;desfaz.push(()=>c.dispose());return c};const novo=!m.normalMap;troca(m,'map',usa(a));if(b){troca(m,'normalMap',usa(b));const e=m.normalScale.clone();m.normalScale.setScalar(esc);desfaz.push(()=>m.normalScale.copy(e))}if(cor){const c=m.color.clone();m.color.setRGB(...cor);desfaz.push(()=>m.color.copy(c))}if(novo&&b){m.needsUpdate=true;desfaz.push(()=>m.needsUpdate=true)}}}
-export function apaga(){vez++;UL.on=false;for(const f of desfaz.reverse())f();desfaz=[]}
+export function apaga(){vez++;UL.on=false;FOTO.f=FOTO.c=null;for(const f of desfaz.reverse())f();desfaz=[]}
 export async function acende(world,gatos=[]){apaga();const eu=vez,u=world.ult||{},T=[],uni=async(o,k,n,c)=>{const t=await foto(n,c);return()=>troca(o,'value',t)};
   if(u.chao){const c=u.chao;T.push(uni(c.tP,0,'pedra'),uni(c.tPn,0,'pedra_n',false),uni(c.tL,0,'laje'),uni(c.tLn,0,'laje_n',false),uni(c.tG,0,'grama'),uni(c.tA,0,'areia'))}
   if(u.parede)T.push(textura(u.parede,'reboco',{esc:.8}),textura(u.telha,'telha',{esc:1.15}));
@@ -44,8 +46,17 @@ export async function acende(world,gatos=[]){apaga();const eu=vez,u=world.ult||{
   // gaivotas e golfinhos
   for(const[k,n]of[['gaivota','gaivota'],['golfinho','golfinho']])if(u[k])T.push((async()=>{const g=malha(await bicho(n));return()=>{troca(u[k],'geometry',g);desfaz.push(()=>g.dispose())}})());
   // o mundo debaixo d'água
-  const la=world.lagoF?.ult;if(la)T.push((async()=>{const mar=world.place==='porto',L=mar?['palhaco','tang','amarelo','mourisco','pargo','barra']:['pargo','barra','amarelo'],por=Math.ceil(la.nf/L.length),M=await Promise.all(L.map(async n=>{const[g,m]=await Promise.all([bicho(n),matPeixe(n,la.molhado,n==='barra')]);const q=malha(g).scale(...Array(3).fill(PEIXE[n][0])),i=new THREE.InstancedMesh(q,m,por);i.frustumCulled=false;i.castShadow=false;return i})),gn=mar?'tubarao':'barra',gg=malha(await bicho(gn)),gm=await matPeixe(gn,la.molhado,true,.11,3.2);
+  const la=world.lagoF?.ult;if(la)T.push((async()=>{const mar=world.place==='porto',L=mar?['palhaco','tang','amarelo','mourisco','pargo','barra']:['pargo','barra','amarelo','palhaco','tang'],por=Math.ceil(la.nf/L.length),M=await Promise.all(L.map(async n=>{const[g,m]=await Promise.all([bicho(n),matPeixe(n,la.molhado,n==='barra')]);const q=malha(g).scale(...Array(3).fill(PEIXE[n][0])),i=new THREE.InstancedMesh(q,m,por);i.frustumCulled=false;i.castShadow=false;return i})),gn=mar?'tubarao':'barra',gg=malha(await bicho(gn)),gm=await matPeixe(gn,la.molhado,true,.11,3.2);
     return()=>{const G=new THREE.Mesh(gg,gm);G.scale.setScalar(mar?6:5.2);G.position.y=mar?.12:-.35;la.liga(M,G);desfaz.push(()=>{la.liga(null);gg.dispose();for(const i of M){i.geometry.dispose();i.dispose()}})}})());
+  // os peixinhos coloridos perto da superfície do lago
+  if(u.raso)T.push((async()=>{const M=await Promise.all(['palhaco','amarelo','tang'].map(async n=>{const[b,m]=await Promise.all([bicho(n),matPeixe(n,la.molhado)]);const i=new THREE.InstancedMesh(malha(b).scale(...Array(3).fill(PEIXE[n][0]*1.25)),m,6);i.frustumCulled=false;return i}));return()=>{u.raso(M);desfaz.push(()=>{u.raso(null);for(const i of M){i.geometry.dispose();i.dispose()}})}})());
+  // peixe fisgado também é de verdade
+  T.push((async()=>{const L=await Promise.all(['pargo','barra','amarelo','tang'].map(async n=>{const[b,t]=await Promise.all([bicho(n),foto(n)]);t.flipY=false;t.needsUpdate=true;return[malha(b).scale(.5,.5,.5).rotateY(P/2),t]}));return()=>{PESCA.f=(q,i)=>{const[g,t]=L[i%L.length],m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,roughness:.3,metalness:.1,side:2}));m.castShadow=true;return m};desfaz.push(()=>PESCA.f=null)}})());
+  // folha de foto em todas as árvores do lugar
+  T.push((async()=>{const[f,c]=await Promise.all([foto('folha'),foto('folha_c')]);return()=>{for(const t of[f,c])t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;FOTO.f=f;FOTO.c=c;const V=new Set;world.root.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.userData?.folha&&!V.has(m)){V.add(m);if(m.map!==FOTO[m.userData.folha])troca(m,'map',FOTO[m.userData.folha])}})}})());
+  if(u.arv)T.push((async()=>{const[a,b,c]=await Promise.all([foto('casca'),foto('casca_n',false),foto('folha_c')]);return()=>{const m=weatherize(new THREE.MeshStandardMaterial({vertexColors:true,color:'#8d765f',roughness:.95,map:a,normalMap:b,normalScale:new THREE.Vector2(1.4,1.4)}),{shelter:false}),[add,l,cor]=u.copas(),f=plantaArvores(add,u.arv,l,cor,m,c);desfaz.push(()=>{f();m.dispose()})}})());
+  // o mascote do café
+  if(u.mascote)T.push((async()=>{const m=u.mascote,b=m.pelagem&&await bicho('gato');return()=>{const v=m.geometry;let g=null;if(b){g=malha(b,m.pelagem).scale(.8,.8,.8);m.geometry=g}pelo(m,...FIO[b?'gato':'cao'],16);desfaz.push(()=>{const f=m.userData.pl;if(f){m.remove(f);m.userData.pl=null}m.geometry=v;g?.dispose()})}})());
   if(gatos.length)T.push((async()=>{const b=await bicho('gato'),C={};return()=>{for(const s of gatos){const k=s.pelagem.join(),g=C[k]??=malha(b,s.pelagem),v=s.geometry;s.geometry=g;desfaz.push(()=>{s.geometry=v;const f=s.userData.pl;if(f){s.remove(f);s.userData.pl=null}})}desfaz.push(()=>Object.values(C).forEach(g=>g.dispose()))}})());
   if(u.liso||la)T.push((async()=>{const t=await foto('grao',false);return()=>{for(const[m,e,f]of u.liso||[])grao(m,t,e,f,'vWP');if(la)grao(la.pedra,t,.7,1,'vAQ')}})());
   const F=await Promise.all(T);if(eu!==vez)return false;for(const f of F)f();UL.on=true;return true}
