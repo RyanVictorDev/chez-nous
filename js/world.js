@@ -1,3 +1,4 @@
+import { amplia } from './mapa.js';
 import * as THREE from 'three';
 import { Batch, cv, tex, normalMap, rng, mat4, clamp, lerp } from './util.js';
 import { U, weatherize, glassMaterial } from './weather.js';
@@ -156,7 +157,7 @@ export async function buildWorld(pai,{low,place='paris'}){
   for(const [x,z] of[[-6.35,1],[-6.35,2.6],[6.35,.9],[-1.15,.45],[1.15,.45]]){const s=Math.abs(x)<2;o.box(s?.36:.34,.42,s?.36:.95,x,FLOOR+.21,z,G2);for(let i=0;i<(s?16:26);i++)o.ball(.1+R()*.05,x+(R()-.5)*.28,FLOOR+.48+R()*(s?.75:.22)*(s?1:1),z+(R()-.5)*(s?.28:.85),['#3e6a3f','#4d7c48','#335a3a'][i%3],1,1,1,7);if(!s)for(let i=0;i<14;i++)o.ball(.045,x+(R()-.5)*.36,FLOOR+.64+R()*.14,z+(R()-.5)*.9,['#e8576a','#f4b9c0','#f7e3b0'][i%3],1,1,1,6);col.c.push([x,z,s?.24:.4])}
   om.cyl(.055,.055,3.6,5.98,2.05,.22,'#5b6b80');om.tube([[5.98,.42,.22],[5.98,.25,.26],[5.98,.2,.42]],.055,'#5b6b80',6);
   // ---------- cais, rio, margem ----------
-  if(place==='paris'){for(let x=-30;x<30;x+=1.2){o.box(1.18,.8,.4,x+.6,FLOOR+.4,15.2,'#a79f8f')}o.box(60,.12,.56,0,FLOOR+.86,15.2,'#bcb4a2');o.box(60,3.4,.3,0,-1.7,15.3,'#857d70')}
+  if(place==='paris'){for(let x=-45;x<45;x+=1.2){if(Math.abs(x+.6)<1.9)continue;o.box(1.18,.8,.4,x+.6,FLOOR+.4,15.2,'#a79f8f')}for(const s of[-1,1])o.box(43.2,.12,.56,s*23.4,FLOOR+.86,15.2,'#bcb4a2');o.box(90,3.4,.3,0,-1.7,15.3,'#857d70')}
   for(const x of[-4.6,5.8]){o.at(x,FLOOR,13.9);for(let i=0;i<4;i++)o.box(1.6,.035,.09,0,.42,-.13+i*.11,WD2);for(let i=0;i<3;i++)o.box(1.6,.1,.03,0,.56+i*.14,-.2-i*.02,WD2,-.12);om.at(x,FLOOR,13.9);for(const s of[-.7,.7]){om.tube([[s,0,.2],[s,.4,.18],[s,.42,-.16],[s,.9,-.26]],.022,T.lampc,10);om.tube([[s,.4,-.12],[s,0,-.24]],.022,T.lampc,3)}o.home();om.home();for(const s of[-.4,.4])seats.push({id:seats.length,x:x+s,z:13.95,y:FLOOR+.42,r:0});col.b.push([x-.8,x+.8,13.6,14.1])}
   if(place==='paris')for(const x of[-9.4,-11.6,10.2]){o.box(1.9,.5,.5,x,FLOOR+1.18,15.1,G);o.box(1.95,.06,.62,x,FLOOR+1.75,14.95,G3,.55);for(let i=0;i<17;i++)o.box(.085,.28+R()*.08,.2,x-.85+i*.105,FLOOR+1.5,15,bc[R()*7|0])}
   CE.arvores(K);if(place!=='paris')CE.vista(K);
@@ -169,9 +170,10 @@ export async function buildWorld(pai,{low,place='paris'}){
     }`})));river.rotation.x=-P/2;river.position.set(0,-2,38);
   K.fire=[0,30,62];
   }
+  K.uTime=U.uTime;K.uNight=U.uNight;K.uLamp=U.uLamp;K.mOut=mOut;const ext=amplia(K,place,spots);
   // ---------- gato ----------
   const cat=CE.bicho(T,mIn);cat.position.set(4.7,T.pet.t==='dog'?FLOOR+.0:FLOOR+.69,T.pet.t==='dog'?-.62:-.22);if(T.pet.t==='dog')cat.scale.setScalar(1.5);scene.add(cat);spots.push({k:'cat',x:4.7,z:-.5,label:'Fazer carinho',r:T.pet.t==='dog'?.95:.7,in:1});
-  spots.push({k:'fogos',x:T.zmax?-.6:0,z:T.zmax?T.zmax-1.2:14.3,label:'Soltar fogos',r:1.5});
+  spots.push({k:'fogos',x:ext.fogos?ext.fogos[0]:-.6,z:ext.fogos?ext.fogos[1]:T.zmax-1.2,label:'Soltar fogos',r:1.5});
   spots.push({k:'order',x:-2.9,z:-4.9,label:'Pedir no balcão',r:.8,hw:2.1,in:1});
   // ---------- malhas ----------
   const weave=c=>tex(cv(128,128,g=>{for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=(x+y)%2?c:'#ead9b4';g.fillRect(x*16,y*16,16,16);g.fillStyle='rgba(60,35,15,.3)';if((x+y)%2)g.fillRect(x*16,y*16+13,16,3);else g.fillRect(x*16+13,y*16,3,16)}}),{rx:2,ry:2});
@@ -187,11 +189,11 @@ export async function buildWorld(pai,{low,place='paris'}){
   const sc0=new THREE.Color;const halo=(x,y,z,s,k)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:ht,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));m.position.set(x,y,z);m.scale.setScalar(s);m.renderOrder=6;scene.add(m);halos.push({m,k,s})};
   for(const [x,z] of lampPos)halo(x,FLOOR+3.18,z,2.6,1);for(const [x,z] of[[-4,-5.1],[-2.9,-5.1],[-1.8,-5.1],[3.4,-1.7],[-3.4,-1.7],[4.2,-4.3],[2.2,-6.2],[0,-3.4]])halo(x,z<-5&&x<0?2.24:2.44,z,.95,0);
   const steam=[];
-  const world={gelo:K.gelo||null,varal,campo:K.campo||null,place,T,zmax:T.zmax||14.75,mural,root:scene,tv:{mesh:tvm,w:2,h:1.125},seats,col,spots,windows,doors,ground,drips,lamps,tables:tops.slice(0,8).sort((a,b)=>b.z-a.z),umbrellas:umb.map(([x,z])=>new THREE.Vector3(x,2.35,z)),cat,
+  const world={ext,gelo:K.gelo||null,varal,campo:K.campo||null,place,T,zmax:T.zmax||14.75,mural,root:scene,tv:{mesh:tvm,w:2,h:1.125},seats,col,spots,windows,doors,ground,drips,lamps,tables:tops.slice(0,8).sort((a,b)=>b.z-a.z),umbrellas:umb.map(([x,z])=>new THREE.Vector3(x,2.35,z)),cat,
     noMirror:[],update(dt,t,near){const L=U.uLamp.value,N=U.uNight.value;for(const m of emis)m.emissiveIntensity=L*1.15*(m.userData.k||1);if(tm)tm.emissiveIntensity=N*1.5;passa.update(t);lampGlow.color.setScalar(.25+L*3.2);glow.color.setScalar(1.3+L*1.1);
       outL.forEach(l=>l.intensity=L*20);const fl=Math.sin(t*37)*Math.sin(t*3.1)>.985?.55:1;nL.intensity=(1.5+L*12)*fl;n2.material.opacity=(.18+.6*L)*fl;n1.material.color.setRGB(1.5+2*L,1.2+1.4*L,1.1+1.3*L).multiplyScalar(fl);inL.forEach(l=>l.intensity=9+L*8);
       for(const h of halos)h.m.material.opacity=h.k?L*(.75+U.uFogGlass.value*.2):.28+.3*L;cat.scale.y=1+Math.sin(t*1.6)*.03;
       doors.forEach(d=>{const a=near?1.75*d.s:0;d.h.rotation.y+=(-a-d.h.rotation.y)*(1-Math.exp(-dt*5))});
       for(const w of windows)if((w.f=(w.f||0)+dt)>1.5&&w.dirty){w.f=0;w.g.fillStyle='rgba(0,0,0,.022)';w.g.fillRect(0,0,768,352);w.t.needsUpdate=true}}};
-  world.noMirror.push(...ground,im,...ar);for(const g of ground)if(!g.material.transparent)g.renderOrder=5;
+  world.noMirror.push(...ground,im,...ar,...ext.claros);for(const g of ground)if(!g.material.transparent)g.renderOrder=5;
   world.dispose=()=>{pai.remove(scene);const seen=new Set;scene.traverse(q=>{q.geometry?.dispose();for(const m of[].concat(q.material||[])){if(seen.has(m))continue;seen.add(m);for(const k of['map','normalMap','emissiveMap'])m[k]?.dispose();m.dispose()}q.dispose?.()})};return world}
