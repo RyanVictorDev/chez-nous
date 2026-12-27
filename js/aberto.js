@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Batch, cv, clamp } from './util.js';
+import { GENTE, NADA } from './folhas.js';
 // Regras do mapa aberto: vaga-lumes que dão pulo no ar, folha pra planar, sino, pedras que cantam e mergulho
 const P=Math.PI,ESC=[523,587,659,784,880,1047,1175,1319];
 export class Aberto{
@@ -15,6 +16,10 @@ export class Aberto{
   update(dt,T,todos){const c=this.c,w=c.world(),me=c.me;c.T=T;if(!w.aberto){for(const o of todos)if(o.fo)this.folha(o,false,1);return}
     for(const o of todos)this.folha(o,!!o.plana&&o.seat<0,dt);
     for(const s of this.l){const k=1+Math.sin(T*3+s.i)*.16;s.scale.setScalar(.85*k);s.position.y=s.b+Math.sin(T*1.6+s.i*2)*.16;if(Math.hypot(me.x-s.position.x,me.z-s.position.z)<1&&Math.abs(me.y+me.h+.7*me.av.scale-s.position.y)<1.35){const antes=this.pulos;this.v.add(s.i);c.save('vag',[...this.v]);c.scene.remove(s);this.l=this.l.filter(q=>q!==s);[784,988,1175,1568].forEach((f,i)=>c.snd.tone(f,.22,.06,'sine',i*.07));c.flut(s.position.x,s.position.y,s.position.z,'✨');c.pas.ganha(3,true);const n=this.v.size,p=this.pulos;c.toast(p>antes?`${n} vaga-lumes! Agora você pula ${p===1?'mais uma vez':`mais ${p} vezes`} no ar`:`Vaga-lume ${n} de ${w.vag.length}${p<3?` · faltam ${[5,12,20][p]-n} pro próximo pulo no ar`:''}`);if(p>antes||n===w.vag.length)c.festa();if(n===w.vag.length){c.pas.ganha(100);c.toast('Achou todos os vaga-lumes da floresta! +100 moedas')}break}}
+    // quem passa abre a grama; o rastro vai levantando aos poucos atrás de mim
+    {const G=GENTE.value,tr=this.tr??=[];if((this.tq=(this.tq||0)-dt)<=0){this.tq=.13;const u=tr[0];if(!u||Math.hypot(u[0]-me.x,u[1]-me.z)>.22)tr.unshift([me.x,me.z,me.y,T]);while(tr.length>5||tr.length&&T-tr.at(-1)[3]>1.5)tr.pop()}let n=0;const po=(x,z,y,f)=>{if(n<10)G[n++].set(x,z,y,f)};if(me.h<.5&&!me.nada)po(me.x,me.z,me.y,Math.min(1.25,.75+me.av.scale*.35));for(const q of tr)po(q[0],q[1],q[2],Math.max(0,.8*(1-(T-q[3])/1.5)));for(const o of todos)if(o!==me&&o.h<.5&&!o.nada&&Math.hypot(o.x-me.x,o.z-me.z)<40)po(o.x,o.z,o.y,1);while(n<10)G[n++].w=0;
+     if(me.sp>.3&&me.h<=0&&!me.nada&&!w.sup()&&(this.fa=(this.fa||0)-dt*me.sp)<=0){this.fa=.75;c.snd.puff(3800+Math.random()*1500,.13,.022,.9)}
+     let k=0;for(const o of todos){if(!o.nada||k>5)continue;NADA.value[k++].set(o.x,o.z,.35+Math.min(.65,o.sp*.3));if(o.sp>.3&&(o.br=(o.br||0)-dt)<=0){o.br=.62;const d=clamp(1.1-Math.hypot(o.x-me.x,o.z-me.z)/18,0,1);if(d)c.snd.puff(700+Math.random()*500,.28,.11*d,.7)}}while(k<6)NADA.value[k++].z=0}
     // pedras que cantam: cada pessoa toca a sua
     for(const[i,p]of w.pedras.entries()){let em=false;for(const o of todos)if(Math.hypot(o.x-p.x,o.z-p.z)<1.05&&o.h<.12){em=true;break}if(em&&!p.em){p.c=1;const k=clamp(1.15-Math.hypot(me.x-p.x,me.z-p.z)/26,0,1);if(k){c.snd.tone(ESC[i],1.3,.09*k,'sine');c.snd.tone(ESC[i]*2,.7,.03*k,'triangle')}}p.em=em}
     // ronco do dorminhoco
