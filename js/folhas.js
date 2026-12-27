@@ -4,7 +4,7 @@ import { U } from './weather.js';
 // Peças do capricho extra da floresta: folhas de verdade, casca, e a grama que abre quando alguém passa
 const P=Math.PI,S=Math.sin,C=Math.cos;
 // quem está mexendo no mato: x, z, y, força. E quem está na água: x, z, força
-export const GENTE={value:Array.from({length:10},()=>new THREE.Vector4(0,-999,0,0))},NADA={value:Array.from({length:6},()=>new THREE.Vector3(0,-999,0))},CAP={value:0};
+export const GENTE={value:Array.from({length:10},()=>new THREE.Vector4(0,-999,0,0))},NADA={value:Array.from({length:6},()=>new THREE.Vector3(0,-999,0))},CAP={value:0},SUB={value:0};
 export const ABRE_U='uniform vec4 uGente[10];\n';
 // entra no lugar do project_vertex: empurra pra longe de quem passa e deita o que está embaixo do pé
 export const ABRE=`vec4 mvPosition=vec4(transformed,1.);
