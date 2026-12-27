@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Batch, cv, tex, normalMap, rng, mat4, smooth } from './util.js';
+import { Batch, cv, cvl, tex, normalMap, rng, mat4, smooth } from './util.js';
 import { U } from './weather.js';
 // Peças do capricho extra da floresta: folhas de verdade, casca, e a grama que abre quando alguém passa
 const P=Math.PI,S=Math.sin,C=Math.cos;
@@ -30,8 +30,9 @@ export function matFolhas(op={}){const m=new THREE.MeshStandardMaterial({map:op.
 // grama comprida e fina: mais lâminas, curvas, escuras na raiz e claras na ponta
 export function capimFino(){const b=new Batch,R=rng(9);for(let i=0;i<13;i++){const h=.34+R()*.42,g=new THREE.PlaneGeometry(.032,1,1,3),p=g.attributes.position,cu=.25+R()*.55;for(let k=0;k<p.count;k++){const v=p.getY(k)+.5;p.setXYZ(k,p.getX(k)*(1-v*v*.92),v*h*(1-cu*.22*v),v*v*h*cu)}g.computeVertexNormals();const n=g.attributes.normal;for(let k=0;k<n.count;k++)n.setXYZ(k,0,1,0);b.add(g,'#fff',mat4((R()-.5)*.42,0,(R()-.5)*.42,0,R()*7,0))}const o=b.mesh(new THREE.MeshBasicMaterial).geometry,p=o.attributes.position,c=o.attributes.color,q=new THREE.Color,A=new THREE.Color('#355a22'),B=new THREE.Color('#a9cf5c');for(let i=0;i<p.count;i++){q.copy(A).lerp(B,smooth(0,.55,p.getY(i)));c.setXYZ(i,q.r,q.g,q.b)}return o}
 // casca com sulcos: cor e relevo
-export function matCasca(base){const d=(g,al)=>{const R=rng(21);g.filter='blur(1.6px)';g.fillStyle=al?'#8a8a8a':'#cfc8c0';g.fillRect(0,0,512,512);for(let i=0;i<230;i++){const x=R()*512,l=50+R()*190,y=R()*512,w=2+R()*7,esc=R()>.42;g.strokeStyle=al?(esc?`rgba(0,0,0,${.12+R()*.26})`:`rgba(255,255,255,${.15+R()*.3})`):(esc?`rgba(70,48,32,${.08+R()*.2})`:`rgba(255,240,215,${.12+R()*.26})`);g.lineWidth=w;g.lineCap='round';for(const o of[-512,0,512]){g.beginPath();g.moveTo(x,y+o);g.bezierCurveTo(x+(R()-.5)*22,y+o+l*.3,x+(R()-.5)*22,y+o+l*.6,x+(R()-.5)*16,y+o+l);g.stroke()}}};const m=base.clone();m.onBeforeCompile=base.onBeforeCompile;m.map=tex(cv(512,512,g=>d(g,0)),{rx:4,ry:6});m.normalMap=tex(normalMap(cv(512,512,g=>d(g,1)),2.4),{rx:4,ry:6,srgb:false});m.normalScale=new THREE.Vector2(.8,.8);m.customProgramCacheKey=()=>'casca';return m}
+export function matCasca(base){const d=(g,al)=>{const R=rng(21);g.filter='blur(1.6px)';g.fillStyle=al?'#8a8a8a':'#cfc8c0';g.fillRect(0,0,512,512);for(let i=0;i<230;i++){const x=R()*512,l=50+R()*190,y=R()*512,w=2+R()*7,esc=R()>.42;g.strokeStyle=al?(esc?`rgba(0,0,0,${.12+R()*.26})`:`rgba(255,255,255,${.15+R()*.3})`):(esc?`rgba(70,48,32,${.08+R()*.2})`:`rgba(255,240,215,${.12+R()*.26})`);g.lineWidth=w;g.lineCap='round';for(const o of[-512,0,512]){g.beginPath();g.moveTo(x,y+o);g.bezierCurveTo(x+(R()-.5)*22,y+o+l*.3,x+(R()-.5)*22,y+o+l*.6,x+(R()-.5)*16,y+o+l);g.stroke()}}};const m=base.clone();m.onBeforeCompile=base.onBeforeCompile;m.map=tex(cv(512,512,g=>d(g,0)),{rx:4,ry:6});m.normalMap=tex(normalMap(cvl(512,512,g=>d(g,1)),2.4),{rx:4,ry:6,srgb:false});m.normalScale=new THREE.Vector2(.8,.8);m.customProgramCacheKey=()=>'casca';return m}
 // água dos cafés: onda com relevo, reflexo do céu na beirada do olhar e brilho do sol
+export const NEV={value:new THREE.Vector4(.7,.8,.9,.004)};
 export const SOL={value:new THREE.Vector3(0,1,0)},SOLC={value:new THREE.Color(0)};
 export const AGUA2=`uniform float uCap;uniform vec3 uSol,uSolC;
 float on2(vec2 p){float t=uTime;return n(p*vec2(.55,1.1)+vec2(t*.22,-t*.3))*.55+n(p*vec2(1.7,2.9)+vec2(-t*.35,t*.42))*.3+n(p*vec2(4.6,6.8)+vec2(t*.6,t*.5))*.15;}

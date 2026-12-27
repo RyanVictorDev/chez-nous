@@ -1,7 +1,8 @@
 import { amplia } from './mapa.js';
 import { buildFloresta } from './floresta.js';
+import { buildPorto } from './porto.js';
 import * as THREE from 'three';
-import { Batch, cv, tex, normalMap, rng, mat4, clamp, lerp } from './util.js';
+import { Batch, cv, cvl, tex, normalMap, rng, mat4, clamp, lerp } from './util.js';
 import { U, weatherize, glassMaterial } from './weather.js';
 import { PLACES } from './places.js';
 import * as CE from './cenario.js';
@@ -11,12 +12,12 @@ export const FLOOR=.12;
 // no mapa aberto o chão depende de x, z e da altura de quem pergunta
 export const CHAO={f:null};
 export function floorY(z,x,y){return CHAO.f&&x!==undefined?CHAO.f(x,z,y):z<4.5?FLOOR:z<4.8?lerp(FLOOR,0,(z-4.5)/.3):z<11.2?0:z<11.5?lerp(0,FLOOR,(z-11.2)/.3):FLOOR}
-function stones(w,h,{rows,cols,gap,round,base,vary,seed,off=.5}){const R=rng(seed),cells=[];
+export function stones(w,h,{rows,cols,gap,round,base,vary,seed,off=.5}){const R=rng(seed),cells=[];
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)cells.push([c+(r%2)*off,r,R(),R(),R()]);
   const cw=w/cols,ch=h/rows,go=(g,fn)=>cells.forEach(k=>{for(const dx of[0,-w]){const x=k[0]*cw+gap+dx+(k[3]-.5)*gap,y=k[1]*ch+gap;if(x>w||x+cw<0)continue;g.beginPath();g.roundRect(x,y,cw-gap*2,ch-gap*2,round);fn(g,k,x,y)}});
   const col=cv(w,h,g=>{g.fillStyle='#23252b';g.fillRect(0,0,w,h);go(g,(g,k,x,y)=>{const l=base[2]+(k[2]-.5)*vary;g.fillStyle=`hsl(${base[0]+(k[4]-.5)*24} ${base[1]}% ${l}%)`;g.fill();
      g.save();g.clip();for(let i=0;i<9;i++){g.fillStyle=`rgba(${R()>.5?'255,250,235':'15,18,30'},${R()*.10})`;g.beginPath();g.ellipse(x+R()*cw,y+R()*ch,cw*(.1+R()*.3),ch*(.08+R()*.25),R()*3,0,7);g.fill()}g.strokeStyle='rgba(255,250,235,.16)';g.lineWidth=3;g.beginPath();g.moveTo(x+round,y+2);g.lineTo(x+cw-gap*2-round,y+2);g.stroke();g.restore()})});
-  const hgt=cv(w,h,g=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.filter='blur(3px)';go(g,(g,k)=>{const v=150+k[2]*90;g.fillStyle=`rgb(${v},${v},${v})`;g.fill()});g.filter='none'});
+  const seco=cv(w,h,g=>{g.fillStyle='#000';g.fillRect(0,0,w,h);go(g,(g,k)=>{const v=150+k[2]*90;g.fillStyle=`rgb(${v},${v},${v})`;g.fill()})}),hgt=cvl(w,h,g=>{g.filter='blur(3px)';for(const x of[-w,0,w])g.drawImage(seco,x,0);g.filter='none'});
   return{map:tex(col),normalMap:tex(normalMap(hgt,3.2),{srgb:false})}}
 function facadeTex(seed,tone){const R=rng(seed),W=1024,H=1024,bw=256,fh=341;const L=[];for(let i=0;i<12;i++)L.push(R());
   const win=(g,i,lit)=>{const x=(i%4)*bw,y=(i/4|0)*fh,wx=x+72,wy=y+52,ww=112,wh=250;if(lit){if(L[i]<.5)return;const gr=g.createLinearGradient(0,wy,0,wy+wh);gr.addColorStop(0,L[i]>.8?'#ffb45c':'#e8893c');gr.addColorStop(1,'#7a3c14');g.fillStyle=gr;g.fillRect(wx+6,wy+8,ww-12,wh-10);g.fillStyle='#000';g.fillRect(wx+ww/2-3,wy,6,wh);g.fillRect(wx,wy+80,ww,5);g.fillStyle='rgba(70,20,10,.75)';g.fillRect(wx+6,wy+8,18,wh);g.fillRect(wx+ww-24,wy+8,18,wh);return}
@@ -29,7 +30,7 @@ function facadeTex(seed,tone){const R=rng(seed),W=1024,H=1024,bw=256,fh=341;cons
   const em=cv(W,H,g=>{g.fillStyle='#000';g.fillRect(0,0,W,H);for(let i=0;i<12;i++)win(g,i,true)});return{map:tex(map),em:tex(em)}}
 
 export async function buildWorld(pai,{low,place='paris'}){
-  if(PLACES[place]?.aberto)return buildFloresta(pai,{low,T:PLACES[place]});
+  if(PLACES[place]?.aberto)return(place==='porto'?buildPorto:buildFloresta)(pai,{low,T:PLACES[place]});
   const T=PLACES[place]||PLACES.paris,{G,G2,G3,BR,WD,WD2,CR,MB,RED}=T.c,scene=new THREE.Group;pai.add(scene);
   await Promise.race([document.fonts.load('200px Yellowtail','Chez Nous'),new Promise(r=>setTimeout(r,3500))]).catch(()=>{});
   const R=rng(11),std=(o)=>new THREE.MeshStandardMaterial({vertexColors:true,...o});

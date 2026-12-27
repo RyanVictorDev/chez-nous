@@ -25,6 +25,7 @@ export class Ambiente{
   feira(t){for(let i=0;i<7;i++){const q=t+R()*4,f=130+R()*130,l=.16+R()*.25;this.voz(q,[[0,f],[l*.5,f*(1.05+R()*.25)],[l,f*.9]],.07,'sawtooth',{ft:'bandpass',cut:500+R()*900,q:2.2,a:.04,pan:this.pan(R()*1.8-.9)})}}
   // agenda: [som, intervalo mínimo, máximo, quando toca (dia/noite/sempre)]
   static L={
+    porto:[['onda',5,9],['gaivota',4,10,'d'],['passaro',6,14,'d'],['bicicleta',16,34],['sino1',40,80],['feira',9,18,'d'],['grilo',2.5,6,'n'],['vento',12,24]],
     floresta:[['passaro',2.4,6,'d'],['passaro',5,12,'d'],['grilo',1.8,4,'n'],['coruja',9,20,'n'],['vento',7,14],['sininho',16,34,'n'],['furin',18,36]],
     paris:[['pombo',5,13,'d'],['passaro',4,11,'d'],['bicicleta',14,34],['sino1',38,80],['grilo',3,7,'n']],
     toquio:[['cigarra',5,10,'d'],['furin',6,15],['semaforo',18,38],['corvo',16,36,'d'],['grilo',2,5,'n']],
