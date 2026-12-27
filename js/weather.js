@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLSL_NOISE, clamp, lerp, smooth, rng } from './util.js';
 // Uniformes compartilhados por todos os materiais que tomam chuva/neve
 export const U={uTime:{value:0},uWet:{value:0},uSnow:{value:0},uRain:{value:0},uWind:{value:.2},uNight:{value:0},uLamp:{value:0},
-  uRefl:{value:null},uReflM:{value:new THREE.Matrix4},uReflOn:{value:0},uCam:{value:new THREE.Vector3},
+  uRefl:{value:null},uReflH:{value:0},uNivel:{value:-99},uReflM:{value:new THREE.Matrix4},uReflOn:{value:0},uCam:{value:new THREE.Vector3},
   uFogGlass:{value:0},uGlassCol:{value:new THREE.Color},uSkyCol:{value:new THREE.Color}};
 export const WEATHERS={
   sol:{n:'Céu limpo',cloud:.12,rain:0,snow:0,fog:.006,wet:0,wind:.25,cold:.05},
@@ -26,7 +26,7 @@ export function weatherize(mat,{ground=false,cloth=0,shelter=true}={}){
      .replace('#include <project_vertex>',`#include <project_vertex>
       vec4 wq0=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwq0=instanceMatrix*wq0;\n#endif
       wq0=modelMatrix*wq0;vWP=wq0.xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);vRf=uReflM*wq0;`);
-    s.fragmentShader='varying vec3 vWP;varying vec3 vWN;varying vec4 vRf;uniform float uTime,uWet,uSnow,uRain,uReflOn;uniform sampler2D uRefl;float gPud,gWet,gSn;vec2 gRip;\n'+GLSL_NOISE+`
+    s.fragmentShader='varying vec3 vWP;varying vec3 vWN;varying vec4 vRf;uniform float uTime,uWet,uSnow,uRain,uReflOn;uniform sampler2D uRefl;uniform float uReflH,uNivel;uniform vec3 uSkyCol;float gPud,gWet,gSn,gSolo=1.;vec2 gRip;\n'+GLSL_NOISE+`
      float shelter(vec3 p){float b=smoothstep(1.75,1.5,p.z)*smoothstep(6.4,6.1,abs(p.x));return p.y<2.9?b:0.;}
      vec2 rings(vec2 p,float t){vec2 o=vec2(0);for(int k=0;k<2;k++){vec2 q=p*(k==0?2.6:3.7)+float(k)*5.3;vec2 id=floor(q);float ph=h21(id+float(k)*9.);float T=t*(.9+ph*.5)+ph*7.;float cyc=floor(T),a=fract(T);
        if(h21(id+cyc*1.31)>uRain*.95)continue;vec2 c=.3+.4*h22(id+cyc*3.1);vec2 d=fract(q)-c;float l=length(d);float w=sin((l-a*.46)*52.)*smoothstep(.09,0.,abs(l-a*.46))*(1.-a)*(1.-a);o+=d/max(l,.001)*w;}return o;}
@@ -35,20 +35,20 @@ export function weatherize(mat,{ground=false,cloth=0,shelter=true}={}){
       {float sh=${shelter?'shelter(vWP)':'0.'};float n=fbm(vWP.xz*1.3+vWP.y*.7);
       gWet=uWet*(1.-sh*.8);float pat=mix(smoothstep(.75-gWet*.75,.95-gWet*.7,n+.25),1.,gWet*gWet);gWet*=pat;
       gPud=0.;gRip=vec2(0);
-      ${ground?`gPud=smoothstep(.47,.60,fbm(vWP.xz*.42+3.7))*smoothstep(.35,.9,uWet)*(1.-sh);if(uRain>.01)gRip=rings(vWP.xz,uTime)*(1.-sh);`:''}
+      ${ground?`${ground===2?`float dc=distance(cameraPosition,vWP),pl=smoothstep(.955,.992,normalize(vWN).y)*smoothstep(uNivel+.12,uNivel+.4,vWP.y);`:''}gPud=smoothstep(.47,.60,fbm(vWP.xz*.42+3.7))*smoothstep(.35,.9,uWet)*(1.-sh)${ground===2?'*pl':''};if(uRain>.01${ground===2?'&&dc<26.':''})gRip=${ground===2?'smoothstep(22.,9.,dc)*smoothstep(.05,.24,(cameraPosition.y-vWP.y)/dc)*':''}rings(vWP.xz,uTime)*(1.-sh);`:''}
       diffuseColor.rgb*=mix(1.,.5,gWet);${ground?'diffuseColor.rgb*=mix(1.,.45,gPud);':''}
       gSn=smoothstep(.35,.75,vWN.y+(n-.5)*.35)*smoothstep(1.02-uSnow*1.05,1.3-uSnow*1.05,n+.42)*(1.-sh)*step(.01,uSnow);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.9,.97),gSn*${ground?'(.8+.2*n)':'.95'});}`)
      .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-      roughnessFactor=mix(roughnessFactor,${ground?'.32':'roughnessFactor*.55'},gWet);roughnessFactor=mix(roughnessFactor,.06,gPud);roughnessFactor=mix(roughnessFactor,.95,gSn);`)
+      roughnessFactor=mix(roughnessFactor,${ground===2?'mix(.62,.3,gSolo)':ground?'.32':shelter?'roughnessFactor*.55':'roughnessFactor*mix(.6,.34,smoothstep(.8,.97,normalize(vWN).y))'},gWet);roughnessFactor=mix(roughnessFactor,.06,gPud);roughnessFactor=mix(roughnessFactor,.95,gSn);`)
      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       ${ground?`{vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);normal=normalize(mix(normal,up,max(gPud,gSn*.8)));vec3 rr=(viewMatrix*vec4(gRip.x,0.,gRip.y,0.)).xyz;normal=normalize(normal+rr*.55*max(gPud,gWet*.35));}`:''}`)
-     .replace('#include <opaque_fragment>',`${ground?`if(uReflOn>.5&&uWet>.02){
+     .replace('#include <opaque_fragment>',`${ground?`if(${ground===2?'':'uReflOn>.5&&'}uWet>.02){
         vec3 V=normalize(cameraPosition-vWP);float fr=pow(1.-clamp(V.y,0.,1.),2.5);
         vec3 wn=(vec4(normal,0.)*viewMatrix).xyz;vec2 uv=vRf.xy/vRf.w;uv+=wn.xz*vec2(.05,.09)*mix(1.,.55,gPud)+gRip*.025*gPud;
-        float bl=mix(.075,.004,gPud);vec3 acc=vec3(0);float ws=0.;float jit=h21(gl_FragCoord.xy)-.5;
+        ${ground===2?'float zn=smoothstep(.55,.1,abs(vWP.y-uReflH));outgoingLight=mix(outgoingLight,min(outgoingLight,uSkyCol*(.62+.3*fr)+vec3(.03)),max(gPud,gWet*.6)*(1.-gSn));if(zn>.01&&uReflOn>.5){':''}float bl=mix(.075,.004,gPud);vec3 acc=vec3(0);float ws=0.;float jit=h21(gl_FragCoord.xy)-.5;
         for(int i=-4;i<=4;i++){float o=(float(i)+jit)/4.;float w=1.-abs(o)*.75;acc+=min(texture2D(uRefl,clamp(uv+vec2(o*bl*.07,o*bl),.002,.998)).rgb,vec3(6.))*w;ws+=w;}
-        acc/=ws;float k=mix(gWet*(.14+.5*fr),.35+.6*fr,gPud)*(1.-gSn);outgoingLight=mix(outgoingLight,acc,clamp(k,0.,.95))+acc*gWet*.12*(1.-gSn);}`:''}
+        acc/=ws;float k=mix(gWet*(.14+.5*fr)*gSolo,.35+.6*fr,gPud)*(1.-gSn)${ground===2?'*zn':''};outgoingLight=mix(outgoingLight,acc,clamp(k,0.,.95))+acc*gWet*.12*gSolo*(1.-gSn)${ground===2?'*zn;}':';'}}`:''}
       #include <opaque_fragment>`);
   };
   mat.customProgramCacheKey=()=>'w'+ground+cloth+shelter;return mat}
