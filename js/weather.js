@@ -130,7 +130,7 @@ export class Weather{
     this.flash*=Math.exp(-dt*5);const fl=this.flash*(Math.sin(t*60)>-.3?1:.2);S.uFl.value=fl;S.uCloud.value=c.cloud;
     this.hemi.color.copy(S.uTop.value).lerp(S.uHor.value,.45).lerp(new THREE.Color('#fff'),.22);this.hemi.groundColor.copy(S.uHor.value).multiplyScalar(.45).lerp(new THREE.Color('#5a4030'),.35);
     this.hemi.intensity=amb*(1+ov*.75*(1-night))*1.55*(this.vacuo?1.5:1)+fl*3;if(this.vacuo){this.hemi.color.set('#8fb0ff');this.hemi.groundColor.set('#3a3f52')}
-    const fc=S.uHor.value.clone().lerp(S.uTop.value,.25);this.scene.fog.color.copy(fc);this.scene.fog.density=c.fog;
+    const fc=S.uHor.value.clone().lerp(S.uTop.value,.25);this.scene.fog.color.copy(fc);this.scene.fog.density=c.fog*.7+(this.nevoa||0)*(1+.5*c.fog*20);if(this.nevoa){fc.lerp(this.mata??=new THREE.Color('#7fb39a'),.22*(1-night*.75));this.scene.fog.color.copy(fc)}else this.scene.fog.density=c.fog;
     U.uTime.value=t;U.uWet.value=c.wet;U.uRain.value=c.rain;U.uSnow.value=c.snow;U.uWind.value=c.wind;U.uNight.value=night;U.uLamp.value=clamp(Math.max(smooth(.15,.6,night),ov*.75*smooth(.2,.9,c.rain+c.snow+c.fog*14)),0,1);
     U.uFogGlass.value=c.cold;U.uSkyCol.value.copy(fc);U.uGlassCol.value.copy(fc).lerp(new THREE.Color('#ffd9a8'),.35+.2*night).multiplyScalar(.85);
     this.rain.visible=this.splash.visible=c.rain>.01;this.drip.visible=c.wet>.25&&c.snow<.3;this.snow.visible=c.snow>.01;this.snow.material.uniforms.uSnowF.value=c.snow;this.night=night;

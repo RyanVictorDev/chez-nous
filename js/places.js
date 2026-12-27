@@ -99,5 +99,14 @@ export const PLACES={
   pet:{t:'cat',c:'#aeb9d8',c2:'#5af0ff',n:'Laika'},board:'Cardápio',mus:'orbita',
   menu:[['bolsa','Café em bolsa','Pra não sair voando'],['geleia','Geleia cósmica','Brilha no escuro'],['cubo','Sorvete seco','Receita de astronauta'],['estre','Biscoito estrela','Caiu do céu'],['donut','Anel de Saturno','Cobertura rosa'],['shake','Via Láctea','Bem cremoso']],
   staff:['Nova',{sk:'#c68454',ha:3,hc:'#b48aff',to:11,tc:'#5a4fd0',td:'#e9eef5',tp:0,bd:'#24305a',ey:7,mk:4}],guest:['Zorp',{sk:'#7ad08a',ha:0,to:2,tc:'#24305a',td:'#5af0ff',tp:0,bd:'#3a4568',hs:9,ez:16,ns:5,oz:14,hat:6,hatc:'#ff7ad0'},'geleia'],
-  fala:['Contagem regressiva... pronto!','Segura firme!','Houston, temos café!','Um pequeno gole pra você!']}};
+  fala:['Contagem regressiva... pronto!','Segura firme!','Houston, temos café!','Um pequeno gole pra você!']},
+ // mapa especial: aberto, com relevo e exploração
+ floresta:{n:'Floresta Gigante',a:'à Floresta Gigante',pais:'Mapa aberto',frase:'Sobe na Árvore-Mãe, plana com uma folha e acha os vaga-lumes.',w:'sol',h:17.2,aberto:1,
+  desc:'Um mundo pra explorar a pé: vila no alto das árvores, cachoeira, cogumelo que te joga pra cima, um gigante dormindo e 24 vaga-lumes escondidos.',
+  c:{G:'#3f6a34',G2:'#2f5228',G3:'#5b8038',BR:'#d9a441',WD:'#6b4630',WD2:'#a87c52',CR:'#f0e6d2',MB:'#4a3527',RED:'#c8402a'},
+  sign:{t:'Clareira',f:'Yellowtail',c:'#c8ff6a',core:'#f7ffe0',light:'#c8ff6a'},view:'floresta',inst:'cordas',instn:'Tocar tambor da mata',
+  pet:{t:'cat',c:'#8a6a4a',c2:'#5f4a34',n:'Musgo'},board:'Hoje no caldeirão',mus:'orbita',
+  menu:[['cha','Chá de folha','Colhida lá de cima'],['geleia','Geleia que brilha','De cogumelo azul'],['quen','Amora quente','Com canela da mata'],['waff','Waffle de castanha','Assado na fogueira'],['brig','Semente doce','Enrolada na mão'],['cafe','Café da mata','Torrado na brasa']],
+  staff:['Musga',{sk:'#a9683e',ha:8,hc:'#5f8f3c',to:7,tc:'#5b8038',td:'#f0e6d2',tp:0,bd:'#6b4630',ey:2,mk:2}],guest:['Seu Toco',{sk:'#c68454',ha:1,hc:'#f4efe6',be:6,bc:'#f4efe6',to:9,tc:'#6b4630',td:'#d9c79a',tp:1,bd:'#4a3527',hat:2,hatc:'#c8402a'},'cha'],
+  fala:['Tá quentinho, assopra!','A mata agradece.','Viu algum vaga-lume por aí?','Cuidado com a cabeça lá em cima!']}};
 export const ITEMS=new Set(Object.values(PLACES).flatMap(p=>p.menu.map(m=>m[0])));

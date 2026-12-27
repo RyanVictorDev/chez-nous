@@ -11,6 +11,7 @@ export const PEIXES={
  marrakech:[['🐟','Tilápia do oásis','peixe','#c99a7a','#f0c9a0',15,40],['🐢','Tartaruga sonolenta','bola','#5f8a4a','#c9a86a',20,45],['🐟','Bagre bigodudo','peixe','#6f6258','#b9a48a',30,90],['🧶','Tapetinho mágico','caixa','#a83a4a','#d9a441',40,60],['🪔','Lâmpada do gênio','garrafa','#e6b53a','#8a5a20',22,30]],
  nordeste:[['🐟','Peixe-agulha','longo','#7fb0c8','#dff0f5',30,70],['🦞','Lagosta','polvo','#e2492f','#f08a5a',20,45],['🐟','Pargo','peixe','#e88a8a','#f7d0c8',25,60],['🏄','Prancha quebrada','caixa','#f0b429','#3b8f9b',90,140],['⭐','Estrela-do-mar dourada','estrela','#ffc83a','#e08a2a',14,24]],
  neve:[['🐟','Truta do gelo','peixe','#9fc4dc','#eef6fb',20,50],['🧦','Meia de lã','caixa','#c8283a','#f3ece0',25,38],['🐟','Salmão','peixe','#e88a6a','#c9d0d4',45,95],['🧀','Queijo congelado','cone','#f0c04a','#f7e3a0',15,30],['💎','Peixe de cristal','peixe','#8ae8ff','#e8fbff',18,34]],
+ floresta:[['🐟','Lambari-lanterna','peixe','#3f8a6a','#d8ff6a',10,24],['🍂','Folha gigante','disco','#c98a3a','#8a5a24',60,110],['🐸','Sapo cantor','bola','#5fae3a','#d9e88a',12,30],['🐚','Caracol sonolento','bola','#c9a06a','#8a5a3a',10,26],['🔮','Lágrima da mata','bola','#6affe0','#b48aff',12,20]],
  espaco:[['🐟','Lambari espacial','peixe','#8a7aff','#5affd0',8,20],['☄️','Meteorito morno','bola','#6f6258','#ff8a3a',10,30],['🛰️','Satélite aposentado','caixa','#c9d2dc','#3b63a8',60,120],['🐙','Polvo da cratera','polvo','#5affa0','#2f8f7a',30,90],['🛸','Disco voador de bolso','disco','#dfe8f2','#ff6ac8',20,35]]};
 export const RARO=['Comum','Comum','Difícil','Raro','Lendário'],VALE=[2,3,5,9,25],PESO=[38,27,18,12,5];
 const P=Math.PI,cache={},mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.15});
@@ -35,7 +36,7 @@ class Vara{constructor(sc,o){const G=geo();this.sc=sc;this.o=o;this.v=new THREE.
   fim(){this.sc.remove(this.v,this.b,this.l,this.a);this.lg.dispose()}}
 export class Pesca{
   constructor(c){this.c=c;this.on=null;this.varas=new Map;this.fl=[];this.seg=false;this.nx=0;this.el=c.$('pesca');this.bar=c.h('i',{});this.lin=c.h('i',{});this.tx=c.h('b',{});this.el.append(this.tx,c.h('div',{class:'pb'},this.bar),c.h('div',{class:'pb li'},this.lin))}
-  abre(s){const c=this.c,me=c.me,E=c.world().ext;if(this.on||me.mt)return;c.snd.start();c.segura(null);me.x=s.x;me.z=s.z;me.r=s.vr;const L=E.lago?2.1:3.1;this.on={x0:s.x,z0:s.z,r:s.vr,x:s.x+Math.sin(s.vr)*L+(Math.random()-.5)*.8,z:s.z+Math.cos(s.vr)*L,y:E.agua};c.pos();this.lanca()}
+  abre(s){const c=this.c,me=c.me,E=c.world().ext;if(this.on||me.mt)return;c.snd.start();c.segura(null);me.x=s.x;me.z=s.z;me.r=s.vr;if(c.world().aberto)me.y=s.y;const L=E.lago?2.1:3.1;this.on={x0:s.x,z0:s.z,r:s.vr,x:s.x+Math.sin(s.vr)*L+(Math.random()-.5)*.8,z:s.z+Math.cos(s.vr)*L,y:E.agua};c.pos();this.lanca()}
   lanca(){const o=this.on;o.f=1;o.t=2.6+Math.random()*7;o.ch=0;this.pub();this.varas.get('eu')?.fim();this.varas.delete('eu');this.c.snd.whizz();setTimeout(()=>this.on&&this.c.snd.puff(900,.2,.22,.6),560);this.hud()}
   pub(){const o=this.on;this.c.send({pk:o?[Math.round(o.x*100),Math.round(o.z*100),o.f]:null})}
   para(){if(!this.on)return;this.on=null;this.seg=false;this.pub();this.hud()}
