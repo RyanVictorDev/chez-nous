@@ -48,7 +48,7 @@ export async function buildWorld(pai,{low,place='paris'}){
   if(T.street==='asfalto')for(let x=-44;x<44;x+=3.2)for(const q of(place==='novayork'?[-.09,.09]:[0]))o.box(1.7,.004,.1,x,.003,8+q,place==='novayork'?'#d9a83a':'#c9ccd0');
   if(place==='toquio'||place==='novayork'||place==='londres')for(let z=4.95;z<11.2;z+=.78)o.box(2.6,.004,.42,0,.004,z,'#c4c7cc');
   const[tile,tu]=CE.piso(T.floor,R);
-  plane(12,8,0,FLOOR+.002,-4,new THREE.MeshStandardMaterial({map:tex(tile),roughness:T.floor[0]==='carpet'?.95:T.floor[0]==='wood'?.5:.34}),tu,tu);
+  const mPi=new THREE.MeshStandardMaterial({map:tex(tile),roughness:T.floor[0]==='carpet'?.95:T.floor[0]==='wood'?.5:.34});plane(12,8,0,FLOOR+.002,-4,mPi,tu,tu);
   // ---------- interior ----------
   const plaster=tex(cv(256,256,g=>{g.fillStyle=T.wall[0];g.fillRect(0,0,256,256);for(let i=0;i<420;i++){g.fillStyle=`rgba(${R()>.5?T.wall[1]:T.wall[2]},${R()*.07})`;g.beginPath();g.ellipse(R()*256,R()*256,30*R()+5,18*R()+4,R()*3,0,7);g.fill()}}),{rx:3,ry:1}),mPl=new THREE.MeshStandardMaterial({map:plaster,roughness:.95,side:THREE.DoubleSide});
   const wall=(w,h,x,y,z,ry)=>{const m=add(new THREE.Mesh(new THREE.PlaneGeometry(w,h),mPl));m.position.set(x,y,z);m.rotation.y=ry;m.receiveShadow=true};
@@ -199,7 +199,7 @@ export async function buildWorld(pai,{low,place='paris'}){
   const sc0=new THREE.Color;const halo=(x,y,z,s,k)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:ht,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));m.position.set(x,y,z);m.scale.setScalar(s);m.renderOrder=6;scene.add(m);halos.push({m,k,s})};
   for(const [x,z] of lampPos)halo(x,FLOOR+3.18,z,2.6,1);for(const [x,z] of[[-4,-5.1],[-2.9,-5.1],[-1.8,-5.1],[3.4,-1.7],[-3.4,-1.7],[4.2,-4.3],[2.2,-6.2],[0,-3.4]])halo(x,z<-5&&x<0?2.24:2.44,z,.95,0);
   const steam=[];
-  const world={ext,gelo:K.gelo||null,varal,campo:K.campo||null,place,T,zmax:T.zmax||14.75,mural,root:scene,tv:{mesh:tvm,w:2,h:1.125},seats,col,spots,windows,doors,ground,drips,lamps,tables:tops.slice(0,8).sort((a,b)=>b.z-a.z),umbrellas:umb.map(([x,z])=>new THREE.Vector3(x,2.35,z)),cat,
+  const world={ult:{liso:[[mOut,.9,.7]],rua:T.street==='cob'||!T.street||!['metal','asfalto','terra'].includes(T.street)?mCob:null,corRua:[.30,.33,.40],calcada:['metal','calcadao','terracota'].includes(T.side)?null:mSlab,corCalcada:[.52,.55,.60],piso:T.floor[0]==='wood'?mPi:null,repPiso:[1.3,2.6],corPiso:[1.55,1.4,1.3],interior:mPl},ext,gelo:K.gelo||null,varal,campo:K.campo||null,place,T,zmax:T.zmax||14.75,mural,root:scene,tv:{mesh:tvm,w:2,h:1.125},seats,col,spots,windows,doors,ground,drips,lamps,tables:tops.slice(0,8).sort((a,b)=>b.z-a.z),umbrellas:umb.map(([x,z])=>new THREE.Vector3(x,2.35,z)),cat,
     noMirror:[],capricho:vd.capricho,get nivelG(){return vd.nivel},get obra(){return vd.obra},update(dt,t,near){vd.trabalha(world);const L=U.uLamp.value,N=U.uNight.value;for(const m of emis)m.emissiveIntensity=L*1.15*(m.userData.k||1);if(tm)tm.emissiveIntensity=N*1.5;passa.update(t);lampGlow.color.setScalar(.25+L*3.2);glow.color.setScalar(1.3+L*1.1);
       outL.forEach(l=>l.intensity=L*20);const fl=Math.sin(t*37)*Math.sin(t*3.1)>.985?.55:1;nL.intensity=(1.5+L*12)*fl;n2.material.opacity=(.18+.6*L)*fl;n1.material.color.setRGB(1.5+2*L,1.2+1.4*L,1.1+1.3*L).multiplyScalar(fl);inL.forEach(l=>l.intensity=9+L*8);
       for(const h of halos)h.m.material.opacity=h.k?L*(.75+U.uFogGlass.value*.2):.28+.3*L;cat.scale.y=1+Math.sin(t*1.6)*.03;

@@ -1,0 +1,14 @@
+Chez Nous: créditos do modo Ultra
+
+Modelos
+- Peixe-palhaço, cirurgião, mourisco, amarelo, pargo e tubarão: Babylon.js Assets, licença CC BY 4.0
+  https://github.com/BabylonJS/Assets  https://creativecommons.org/licenses/by/4.0/
+  Mudanças: um peixe de cada grupo, sem o esqueleto original, texturas reduzidas e nado refeito.
+- Barramundi: BarramundiFish, de glTF Sample Assets (Khronos Group)
+  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BarramundiFish
+- Golfinho, gaivota e gato: esculpidos para o Chez Nous.
+
+Texturas (combinadas e retrabalhadas)
+- Casca de árvore e fundo do mar: Babylon.js Assets, CC BY 4.0
+- Grama, pedra, piso de madeira e areia: ambientCG (Grass001, Rock020, WoodFloor043, Ground092C), CC0
+- Terra e trilha: Poly Haven, CC0
