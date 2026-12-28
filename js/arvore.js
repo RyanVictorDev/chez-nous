@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Batch, rng } from './util.js';
 import { copaFolhas, matFolhas } from './folhas.js';
-import { quadras } from './floresta.js';
+import { quadras, LOD } from './floresta.js';
 // Árvores da cidade no Ultra: raiz abrindo no pé, tronco torto, galhos entrando na copa e folhagem cheia por dentro
 const S=Math.sin,C=Math.cos;
 // formas: altura do tronco, raio, centro da copa, raios da copa, galhos, torto
@@ -13,5 +13,5 @@ function galhada(k,sem){const[h,r,cy,rx,ry,ng,tor]=F[k],R=rng(90+k*7+sem),b=new 
 // l: [tipo,x,y,z,tamanho]; copas: matrizes e cores das copas grandes
 export function plantaArvores(add,l,copas,cor,casca,foto){const L=[],mf=matFolhas({neutro:1,luz:[.95,1.05,.6],k:'ultra'}),ad=m=>(L.push(m),add(m)),M4=(x,y,z,a,s)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),a),new THREE.Vector3(s,s,s));if(foto){mf.map=foto;mf.alphaTest=.36}
   for(let k=0;k<4;k++)for(let v=0;v<2;v++){const q=l.filter((e,i)=>e[0]===k&&i%2===v);if(q.length)quadras(ad,galhada(k,v),casca,q.map(([,x,y,z,s])=>M4(x,y,z,x*7+z*3,s)),{cast:true,q:44})}
-  const g=copaFolhas(210,.235,11,{esc:'#59664c',cla:'#f4f6ea',alt:'#fffbd8'}),p=g.attributes.position;for(let i=0;i<p.count;i+=4){const n=i/4,e=n%3===0?.62:n%3===1?.86:1,b=n%4===0?-.55:0;for(let j=0;j<4;j++)p.setXYZ(i+j,p.getX(i+j)*e,p.getY(i+j)*e*1.08+b*(1-e*.4),p.getZ(i+j)*e)}g.computeBoundingSphere();quadras(ad,g,mf,copas,{cast:true,q:44,cor});
-  return()=>{for(const m of L){m.parent?.remove(m);m.dispose?.()}g.dispose();mf.dispose()}}
+  const cheia=(n,t)=>{const g=copaFolhas(n,t,11,{esc:'#59664c',cla:'#f4f6ea',alt:'#fffbd8'}),p=g.attributes.position;for(let i=0;i<p.count;i+=4){const n=i/4,e=n%3===0?.62:n%3===1?.86:1,b=n%4===0?-.55:0;for(let j=0;j<4;j++)p.setXYZ(i+j,p.getX(i+j)*e,p.getY(i+j)*e*1.08+b*(1-e*.4),p.getZ(i+j)*e)}g.computeBoundingSphere();return g},g=cheia(210,.235),gl=cheia(84,.365);quadras(ad,g,mf,copas,{cast:true,q:44,cor,lon:gl});
+  return()=>{for(let i=LOD.length;i--;)if(L.includes(LOD[i].m))LOD.splice(i,1);gl.dispose();for(const m of L){m.parent?.remove(m);m.dispose?.()}g.dispose();mf.dispose()}}

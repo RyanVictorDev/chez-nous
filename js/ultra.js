@@ -6,7 +6,7 @@ import { plantaArvores } from './arvore.js';
 // Nada daqui é baixado enquanto a opção está desligada, e desligar devolve o visual de sempre.
 export const UL={on:false},PESCA={f:null};
 const P=Math.PI,PT=new URL('../ultra/',import.meta.url),TX={},BI={},TL=new THREE.TextureLoader;
-const foto=(n,cor=true)=>TX[n]??=TL.loadAsync(new URL(n+'.webp',PT).href).then(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=16;if(cor)t.colorSpace=THREE.SRGBColorSpace;return t}).catch(e=>{delete TX[n];throw e});
+const foto=(n,cor=true)=>TX[n]??=TL.loadAsync(new URL(n+'.webp',PT).href).then(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=16;if(cor)t.colorSpace=THREE.SRGBColorSpace;return t.image.decode?.().catch(()=>{}).then(()=>t)??t}).catch(e=>{delete TX[n];throw e});
 const A={'<i2':Int16Array,'|i1':Int8Array,'<u2':Uint16Array,'|u1':Uint8Array,'<u4':Uint32Array};
 const bicho=n=>BI[n]??=(async()=>{const b=Uint8Array.from(atob((await import(new URL(n+'.js',PT).href)).default),c=>c.charCodeAt(0)).buffer,l=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,l))),k=q=>h.k[q]&&new A[h.k[q][2]](b,4+l+h.k[q][0],h.k[q][1]);return{e:h.e,p:Float32Array.from(k('p'),v=>v/32767*h.e),n:k('n'),i:k('i'),u:k('u'),c:k('c')}})().catch(e=>{delete BI[n];throw e});
 // malha pronta; pelagem [cor, cor do peito] pinta quem tem pelo
